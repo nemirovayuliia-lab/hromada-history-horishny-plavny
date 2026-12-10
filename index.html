@@ -304,7 +304,7 @@
      * «Файл -> Поділитися -> Опублікувати в інтернеті -> формат CSV (.csv)».
      * Поки рядок порожній (""), сайт використовує вбудований масив FALLBACK_EPOCHS.
      */
-    const GOOGLE_SHEET_CSV_URL = "";
+    const GOOGLE_SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSP4XYfnKLNKJap73yKBU05CeUp1DaAYdsnIJqHEFI_D5Hn6EQCUUtt6nEOIclLY8uq-4_z6RzYBZxi/pub?output=csv";
 
     /**
      * РЕЗЕРВНІ ДАНІ (9 ПІДГОТОВЛЕНИХ ЕПОХ)
@@ -566,7 +566,7 @@
      * Завантаження даних із Google Таблиці (або повернення до FALLBACK_EPOCHS)
      */
     async function loadEpochsData() {
-      const url = (GOOGLE_SHEET_CSV_URL || "https://docs.google.com/spreadsheets/d/e/2PACX-1vSP4XYfnKLNKJap73yKBU05CeUp1DaAYdsnIJqHEFI_D5Hn6EQCUUtt6nEOIclLY8uq-4_z6RzYBZxi/pubhtml").trim();
+      const url = (GOOGLE_SHEET_CSV_URL || "").trim();
 
       if (!url) {
         setSourceBadge("demo", "Демо-дані (9 епох)");
