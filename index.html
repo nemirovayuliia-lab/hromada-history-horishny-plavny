@@ -114,7 +114,7 @@
               </span>
             </div>
             <h1 class="text-lg sm:text-xl lg:text-2xl font-bold text-[#1e293b] leading-snug mt-0.5">
-              Історія краю: Горішні Плавні та Нижнє Припсілля
+              Історія краю: Горішні Плавні
             </h1>
           </div>
         </div>
@@ -167,6 +167,48 @@
   </header>
 
   <!-- =====================================================================
+       ДИСКЛЕЙМЕР / ПРИМІТКА ПРО ДЖЕРЕЛА (ПІД ШАПКОЮ, ПЕРЕД ОСНОВНОЮ ШКАЛОЮ)
+       ===================================================================== -->
+  <div id="disclaimer-banner" class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+    <div
+      role="note"
+      aria-label="Примітка про джерела та характер матеріалів"
+      class="bg-white border border-[#dbeafe] border-l-4 border-l-[#3e5ab6] rounded-2xl px-4 sm:px-6 py-3.5 shadow-2xs flex items-start justify-between gap-4"
+    >
+      <div class="flex items-start gap-3">
+        <!-- Іконка інформації у фірмовому акценті #3e5ab6 -->
+        <span
+          class="mt-0.5 w-6 h-6 rounded-full bg-[#eef2fc] text-[#3e5ab6] flex items-center justify-center shrink-0"
+          aria-hidden="true"
+        >
+          <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor">
+            <path
+              fill-rule="evenodd"
+              d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a.75.75 0 000 1.5h.253a.25.25 0 01.244.304l-.459 2.066A1.75 1.75 0 0010.747 15H11a.75.75 0 000-1.5h-.253a.25.25 0 01-.244-.304l.459-2.066A1.75 1.75 0 009.253 9H9z"
+              clip-rule="evenodd"
+            />
+          </svg>
+        </span>
+
+        <div class="text-xs sm:text-[13px] text-[#334155] leading-relaxed">
+          <span class="font-semibold text-[#1e293b]">Примітка для читачів:</span>
+         Наведена інформація має виключно довідковий характер та призначена для загального ознайомлення. Вона не є вичерпним або остаточним науково-історичним відображенням подій і фактів. Матеріали підготовлено на основі публікацій з <span class="font-semibold text-[#3e5ab6]"> 13 випусків краєзнавчих альманахів</span>.
+        </div>
+      </div>
+
+      <button
+        type="button"
+        id="dismiss-disclaimer-btn"
+        title="Згорнути примітку"
+        aria-label="Згорнути примітку про джерела"
+        class="shrink-0 text-xs font-medium text-[#5a6578] hover:text-[#3e5ab6] px-2.5 py-1 rounded-lg hover:bg-[#f1f5f9] transition cursor-pointer"
+      >
+        Згорнути
+      </button>
+    </div>
+  </div>
+
+  <!-- =====================================================================
        ОСНОВНА ТРИКОЛОНКОВА СІТКА (ШКАЛА ЛІВОРУЧ + СИНХРОННІ РЯДКИ ЕПОХ)
        ===================================================================== -->
   <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -205,19 +247,34 @@
   <!-- =====================================================================
        ПІДВАЛ СТОРІНКИ ТА ПАМ'ЯТКА РЕДАКТОРА
        ===================================================================== -->
+  <!-- =====================================================================
+       ПІДВАЛ СТОРІНКИ ТА ПАМ'ЯТКА РЕДАКТОРА
+       ===================================================================== -->
   <footer class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 mt-6 border-t border-[#e2e8f0]">
     <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#5a6578]">
-      <div>
+      <div class="space-y-1 max-w-2xl">
         <p class="font-medium text-[#1e293b]">Історичний портал Горішньоплавнівської громади та Нижнього Припсілля</p>
-        <p class="mt-0.5">Синхронна хронологія локальної історії, України, світу та біблійних подій.</p>
+        <p>Синхронна хронологія локальної історії, України, світу та біблійних подій.</p>
+        <p class="text-[#475569] pt-0.5">
+         Наведена інформація має виключно довідковий характер та призначена для загального ознайомлення. Вона не є вичерпним або остаточним науково-історичним відображенням подій і фактів. Матеріали підготовлено на основі публікацій з 13 випусків краєзнавчих альманахів.
+        </p>
       </div>
-      <button
-        type="button"
-        id="open-guide-btn"
-        class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-[#cbd5e1] text-[#1e293b] font-semibold hover:border-[#3e5ab6] hover:text-[#3e5ab6] transition cursor-pointer shadow-2xs"
-      >
-        <span>Пам’ятка редактора: як оновлювати Google Таблицю</span>
-      </button>
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <button
+          type="button"
+          id="show-disclaimer-btn"
+          class="hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#eef2fc] border border-[#bfdbfe] text-[#3e5ab6] font-semibold hover:bg-[#e0e7ff] transition cursor-pointer"
+        >
+          <span>Примітка про джерела</span>
+        </button>
+        <button
+          type="button"
+          id="open-guide-btn"
+          class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-[#cbd5e1] text-[#1e293b] font-semibold hover:border-[#3e5ab6] hover:text-[#3e5ab6] transition cursor-pointer shadow-2xs"
+        >
+          <span>Пам’ятка редактора: як оновлювати Google Таблицю</span>
+        </button>
+      </div>
     </div>
   </footer>
 
@@ -920,6 +977,27 @@
       });
     }
 
+    /**
+     * Керування згортанням/показом верхнього дисклеймера
+     */
+    function initDisclaimerBanner() {
+      const banner = document.getElementById("disclaimer-banner");
+      const dismissBtn = document.getElementById("dismiss-disclaimer-btn");
+      const showBtn = document.getElementById("show-disclaimer-btn");
+
+      if (!banner || !dismissBtn || !showBtn) return;
+
+      dismissBtn.addEventListener("click", () => {
+        banner.classList.add("hidden");
+        showBtn.classList.remove("hidden");
+      });
+
+      showBtn.addEventListener("click", () => {
+        banner.classList.remove("hidden");
+        showBtn.classList.add("hidden");
+        banner.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+    }
     // Мобільний перехід через випадаючий список
     mobileEpochSelect.addEventListener("change", (e) => {
       scrollToEpoch(e.target.value);
