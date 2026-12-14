@@ -1,85 +1,802 @@
-<!-- ... existing code ... -->
-          <label
-            for="chk-world"
-            id="lbl-world"
-            data-active="true"
-            class="layer-toggle inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold border border-[#bbf7d0] bg-[#ecfdf5] text-[#1e5647] cursor-pointer select-none transition"
-          >
-            <input id="chk-world" type="checkbox" checked class="accent-[#2f6f5e] w-3.5 h-3.5 cursor-pointer" />
-            <span>Події у світі</span>
-          </label>
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Історія нашого краю — Горішньоплавнівська громада та Нижнє Припсілля</title>
+  <style>
+    /* =====================================================================
+       БАЗОВІ ЗМІННІ ТА СКИДАННЯ СТИЛІВ (100% АВТОНОМНИЙ CSS)
+       ===================================================================== */
+    :root {
+      --bg-page: #f8f7f4;
+      --bg-card: #ffffff;
+      --bg-subtle: #f1efe9;
+      --text-main: #1e2430;
+      --text-muted: #5a6475;
+      --text-light: #7c8594;
+      --border-color: #e2e0d8;
+      --accent-blue: #3e5ab6;
+      --accent-blue-soft: #eef2fc;
+      --accent-blue-border: #c7d4f6;
+      --ukraine-bg: #f3f7fe;
+      --ukraine-border: #d0e0fb;
+      --ukraine-accent: #2b59c3;
+      --world-bg: #f2faf7;
+      --world-border: #c6ebe0;
+      --world-accent: #226f5c;
+      --bible-bg: #fef9ee;
+      --bible-border: #fde68a;
+      --bible-accent: #b45309;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-pill: 9999px;
+      --shadow-sm: 0 2px 8px rgba(30, 36, 48, 0.04);
+      --shadow-md: 0 8px 24px rgba(30, 36, 48, 0.07);
+    }
 
-          <label
-            for="chk-bible"
-            id="lbl-bible"
-            data-active="true"
-            class="layer-toggle hidden items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold border border-[#fde68a] bg-[#fef9ee] text-[#854d0e] cursor-pointer select-none transition"
-          >
-            <input id="chk-bible" type="checkbox" checked class="accent-[#b45309] w-3.5 h-3.5 cursor-pointer" />
-            <span>Біблійна та християнська історія</span>
-          </label>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-          <!-- Посилання на офіційний сайт краєзнавчого музею -->
-          <a
-            href="https://kmhp.com.ua/uk"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border border-[#cbd5e1] bg-white text-[#1e293b] hover:border-[#3e5ab6] hover:text-[#3e5ab6] transition"
-          >
-            <span>Сайт музею</span>
-            <span aria-hidden="true">↗</span>
-          </a>
+    html {
+      scroll-behavior: smooth;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: var(--text-main);
+      background-color: var(--bg-page);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
 
-          <!-- Випадаючий перехід по епохах для мобільних екранів (< 1024px) -->
-<!-- ... existing code ... -->
-        <div class="text-xs sm:text-[13px] text-[#334155] leading-relaxed">
-          <span class="font-semibold text-[#1e293b]">Примітка для читачів:</span>
-          Інформація на сайті подана для загального ознайомлення і не є вичерпним чи остаточним академічним відображенням історії.
-          Матеріали підготовлено на основі <span class="font-semibold text-[#3e5ab6]">13 краєзнавчих альманахів</span>, представлених у
-          <a
-            href="https://kmhp.com.ua/uk"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="font-semibold text-[#3e5ab6] underline decoration-[#3e5ab6]/40 underline-offset-2 hover:decoration-[#3e5ab6] transition"
-          >Краєзнавчому музеї м. Горішні Плавні</a>.
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    /* =====================================================================
+       ВЕРХНЯ ЗАКРІПЛЕНА ШАПКА (STICKY HEADER)
+       ===================================================================== */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background-color: rgba(248, 247, 244, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .header-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand-block {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text-main);
+      letter-spacing: -0.01em;
+    }
+
+    .data-badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: var(--radius-pill);
+      background-color: var(--bg-subtle);
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
+    }
+
+    .brand-subtitle {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Перемикачі шарів (Україна / Світ / Біблія за умови увімкнення) */
+    .layer-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 0.82rem;
+      font-weight: 600;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-card);
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.2s ease;
+    }
+
+    .layer-toggle input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    .layer-toggle.ukraine[data-active="true"] {
+      background-color: var(--ukraine-bg);
+      border-color: var(--ukraine-border);
+      color: var(--ukraine-accent);
+    }
+    .layer-toggle.ukraine input {
+      accent-color: var(--ukraine-accent);
+    }
+
+    .layer-toggle.world[data-active="true"] {
+      background-color: var(--world-bg);
+      border-color: var(--world-border);
+      color: var(--world-accent);
+    }
+    .layer-toggle.world input {
+      accent-color: var(--world-accent);
+    }
+
+    .layer-toggle.bible[data-active="true"] {
+      background-color: var(--bible-bg);
+      border-color: var(--bible-border);
+      color: var(--bible-accent);
+    }
+    .layer-toggle.bible input {
+      accent-color: var(--bible-accent);
+    }
+
+    .museum-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 15px;
+      border-radius: var(--radius-pill);
+      font-size: 0.82rem;
+      font-weight: 600;
+      background-color: var(--accent-blue);
+      color: #ffffff;
+      border: 1px solid var(--accent-blue);
+      transition: background-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .museum-btn:hover {
+      background-color: #314896;
+      transform: translateY(-1px);
+    }
+
+    /* Мобільний вибір епохи */
+    .mobile-nav-wrap {
+      display: none;
+      width: 100%;
+    }
+
+    .mobile-epoch-select {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    /* =====================================================================
+       ІНФОРМАЦІЙНИЙ ДИСКЛЕЙМЕР ПІД ШАПКОЮ
+       ===================================================================== */
+    .container {
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .disclaimer-banner {
+      margin-top: 20px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-left: 4px solid var(--accent-blue);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .disclaimer-banner.hidden {
+      display: none;
+    }
+
+    .disclaimer-text {
+      font-size: 0.86rem;
+      color: #374151;
+      line-height: 1.55;
+    }
+
+    .disclaimer-text strong {
+      color: var(--text-main);
+    }
+
+    .disclaimer-text a {
+      color: var(--accent-blue);
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .disclaimer-close-btn {
+      flex-shrink: 0;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-page);
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+
+    .disclaimer-close-btn:hover {
+      border-color: var(--accent-blue);
+      color: var(--accent-blue);
+    }
+
+    /* =====================================================================
+       ОСНОВНА ТРИКОЛОНКОВА СІТКА (ВЕРТИКАЛЬНА ШКАЛА + ІСТОРІЯ + КОНТЕКСТ)
+       ===================================================================== */
+    .main-layout {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 28px;
+      padding-top: 26px;
+      padding-bottom: 48px;
+      align-items: start;
+      flex: 1;
+    }
+
+    /* ЛІВА КОЛОНКА: ВЕРТИКАЛЬНА ШКАЛА ЧАСУ */
+    .timeline-sidebar {
+      position: sticky;
+      top: 84px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 18px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .timeline-sidebar-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-light);
+      margin-bottom: 14px;
+      padding-left: 6px;
+    }
+
+    .v-timeline-track {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding-left: 22px;
+    }
+
+    /* Суцільна вертикальна вісь */
+    .v-timeline-line {
+      position: absolute;
+      left: 7px;
+      top: 12px;
+      bottom: 12px;
+      width: 2px;
+      background-color: var(--border-color);
+      border-radius: 2px;
+    }
+
+    /* Заповнення прогресу */
+    .v-timeline-progress {
+      position: absolute;
+      left: 7px;
+      top: 12px;
+      width: 2px;
+      height: 0%;
+      background-color: var(--accent-blue);
+      border-radius: 2px;
+      transition: height 0.3s ease;
+    }
+
+    .v-timeline-item {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      background: transparent;
+      border: none;
+      padding: 7px 10px;
+      border-radius: var(--radius-md);
+      transition: background-color 0.2s ease;
+    }
+
+    .v-timeline-item:hover {
+      background-color: var(--bg-page);
+    }
+
+    .v-timeline-item.active {
+      background-color: var(--accent-blue-soft);
+    }
+
+    /* Вузол-точка на осі */
+    .v-timeline-dot {
+      position: absolute;
+      left: -19px;
+      top: 13px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background-color: var(--bg-card);
+      border: 2px solid #b5bac4;
+      transition: all 0.25s ease;
+      z-index: 2;
+    }
+
+    .v-timeline-item:hover .v-timeline-dot {
+      border-color: var(--accent-blue);
+    }
+
+    .v-timeline-item.active .v-timeline-dot {
+      background-color: var(--accent-blue);
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 4px rgba(62, 90, 182, 0.18);
+      transform: scale(1.15);
+    }
+
+    .v-node-period {
+      font-size: 0.71rem;
+      font-weight: 600;
+      color: var(--text-light);
+      line-height: 1.25;
+    }
+
+    .v-timeline-item.active .v-node-period {
+      color: var(--accent-blue);
+    }
+
+    .v-node-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-main);
+      line-height: 1.3;
+      margin-top: 1px;
+    }
+
+    .v-timeline-item.active .v-node-title {
+      color: var(--accent-blue);
+      font-weight: 700;
+    }
+
+    /* ПРАВА ОБЛАСТЬ: СПИСОК ЕПОХ (КОЖНА ЕПОХА = СИНХРОННИЙ РЯДОК) */
+    .epochs-list {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .epoch-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(300px, 1fr);
+      gap: 20px;
+      align-items: start;
+      scroll-margin-top: 92px;
+      transition: all 0.25s ease;
+    }
+
+    /* Коли всі праві шари вимкнені — локальна історія займає всю ширину */
+    .epoch-row.single-column {
+      grid-template-columns: 1fr;
+    }
+
+    /* ЦЕНТРАЛЬНА КАРТКА: ЛОКАЛЬНА ІСТОРІЯ */
+    .local-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 26px 28px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .epoch-row.is-current .local-card {
+      border-color: var(--accent-blue-border);
+      box-shadow: var(--shadow-md);
+    }
+
+    .epoch-meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .epoch-period-pill {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      background-color: var(--accent-blue-soft);
+      color: var(--accent-blue);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .epoch-name-tag {
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-light);
+    }
+
+    .local-story-heading {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.42rem;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.3;
+      margin-bottom: 14px;
+    }
+
+    .local-story-body {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      font-size: 0.96rem;
+      color: #2b3240;
+      line-height: 1.68;
+    }
+
+    .local-story-body p strong {
+      color: var(--text-main);
+      font-weight: 700;
+    }
+
+    /* ПРАВА КОЛОНКА КОНТЕКСТУ БІЛЯ КОЖНОЇ ЕПОХИ */
+    .context-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .context-stack.hidden {
+      display: none;
+    }
+
+    .context-card {
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .context-card.hidden {
+      display: none;
+    }
+
+    .context-card.ukraine {
+      background-color: var(--ukraine-bg);
+      border-color: var(--ukraine-border);
+      border-left: 4px solid var(--ukraine-accent);
+    }
+
+    .context-card.world {
+      background-color: var(--world-bg);
+      border-color: var(--world-border);
+      border-left: 4px solid var(--world-accent);
+    }
+
+    .context-card.bible {
+      background-color: var(--bible-bg);
+      border-color: var(--bible-border);
+      border-left: 4px solid var(--bible-accent);
+    }
+
+    .context-card-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .context-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .context-card.ukraine .context-dot { background-color: var(--ukraine-accent); }
+    .context-card.world .context-dot { background-color: var(--world-accent); }
+    .context-card.bible .context-dot { background-color: var(--bible-accent); }
+
+    .context-card-title {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+    }
+
+    .context-card.ukraine .context-card-title { color: var(--ukraine-accent); }
+    .context-card.world .context-card-title { color: var(--world-accent); }
+    .context-card.bible .context-card-title { color: var(--bible-accent); }
+
+    .context-card-body {
+      font-size: 0.88rem;
+      color: #333c4d;
+      line-height: 1.58;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    /* =====================================================================
+       ПІДВАЛ СТОРІНКИ (FOOTER)
+       ===================================================================== */
+    .site-footer {
+      border-top: 1px solid var(--border-color);
+      background-color: var(--bg-card);
+      padding: 28px 0;
+      margin-top: auto;
+    }
+
+    .footer-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .footer-info {
+      max-width: 760px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .footer-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .footer-disclaimer {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .footer-disclaimer a {
+      color: var(--accent-blue);
+      font-weight: 600;
+      text-decoration: underline;
+    }
+
+    .footer-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .footer-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 15px;
+      border-radius: var(--radius-md);
+      font-size: 0.82rem;
+      font-weight: 600;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      transition: all 0.2s ease;
+    }
+
+    .footer-btn:hover {
+      border-color: var(--accent-blue);
+      color: var(--accent-blue);
+    }
+
+    .footer-btn.hidden {
+      display: none;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* =====================================================================
+       АДАПТИВНІСТЬ ДЛЯ ПЛАНШЕТІВ ТА МОБІЛЬНИХ ПРИСТРОЇВ
+       ===================================================================== */
+    @media (max-width: 1120px) {
+      .epoch-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 860px) {
+      .main-layout {
+        grid-template-columns: 1fr;
+        gap: 18px;
+      }
+
+      .timeline-sidebar {
+        display: none;
+      }
+
+      .mobile-nav-wrap {
+        display: block;
+      }
+
+      .header-inner {
+        padding: 12px 16px;
+      }
+
+      .container, .footer-inner {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+
+      .local-card {
+        padding: 20px 18px;
+      }
+
+      .local-story-heading {
+        font-size: 1.24rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =====================================================================
+       ВЕРХНЯ ЗАКРІПЛЕНА ШАПКА
+       ===================================================================== -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-block">
+        <div class="brand-title-row">
+          <h1 class="brand-title">Історія нашого краю</h1>
+          <span id="data-source-badge" class="data-badge">9 історичних епох</span>
         </div>
+        <p class="brand-subtitle">Горішньоплавнівська громада та Нижнє Припсілля</p>
       </div>
 
-      <button
-<!-- ... existing code ... -->
+      <div class="header-controls">
+        <label class="layer-toggle ukraine" id="lbl-ukraine" data-active="true" for="chk-ukraine">
+          <input type="checkbox" id="chk-ukraine" checked />
+          <span>Події в Україні</span>
+        </label>
+
+        <label class="layer-toggle world" id="lbl-world" data-active="true" for="chk-world">
+          <input type="checkbox" id="chk-world" checked />
+          <span>Події у світі</span>
+        </label>
+
+        <!-- Біблійна та християнська історія прихована за замовчуванням (SHOW_BIBLE_LAYER = false) -->
+        <label class="layer-toggle bible hidden" id="lbl-bible" data-active="false" for="chk-bible">
+          <input type="checkbox" id="chk-bible" />
+          <span>Біблійна та християнська історія</span>
+        </label>
+
+        <a href="https://kmhp.com.ua/uk" target="_blank" rel="noopener noreferrer" class="museum-btn">
+          <span>Сайт музею</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+
+      <!-- Мобільний перехід по епохах -->
+      <div class="mobile-nav-wrap">
+        <select id="mobile-epoch-select" class="mobile-epoch-select" aria-label="Оберіть історичну епоху"></select>
+      </div>
+    </div>
+  </header>
+
   <!-- =====================================================================
-       ПІДВАЛ СТОРІНКИ ТА ПРИМІТКА ПРО ДЖЕРЕЛА
+       ДИСКЛЕЙМЕР ПРО ОЗНАЙОМЧИЙ ХАРАКТЕР ТА 13 АЛЬМАНАХІВ
        ===================================================================== -->
-  <footer class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 mt-6 border-t border-[#e2e8f0]">
-    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#5a6578]">
-      <div class="space-y-1 max-w-2xl">
-        <p class="font-medium text-[#1e293b]">Історичний портал Горішньоплавнівської громади та Нижнього Припсілля</p>
-        <p>Синхронна хронологія локальної історії, України та світу.</p>
-        <p class="text-[#475569] pt-0.5">
-          Інформація на сайті подана для загального ознайомлення і не є вичерпним чи остаточним академічним відображенням історії.
-          Матеріали підготовлено на основі 13 краєзнавчих альманахів
-          <a
-            href="https://kmhp.com.ua/uk"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="font-semibold text-[#3e5ab6] hover:underline"
-          >Краєзнавчого музею м. Горішні Плавні</a>.
+  <div class="container">
+    <div id="disclaimer-banner" class="disclaimer-banner" role="region" aria-label="Примітка про джерела">
+      <p class="disclaimer-text">
+        <strong>Примітка для читачів:</strong> Інформація на сайті подана для загального ознайомлення і не є вичерпним чи остаточним академічним відображенням історії. Матеріали підготовлено на основі <strong>13 краєзнавчих альманахів</strong>, представлених у
+        <a href="https://kmhp.com.ua/uk" target="_blank" rel="noopener noreferrer">Краєзнавчому музеї м. Горішні Плавні</a>.
+      </p>
+      <button type="button" id="dismiss-disclaimer-btn" class="disclaimer-close-btn">Згорнути</button>
+    </div>
+
+    <!-- ===================================================================
+         ОСНОВНА ТРИКОЛОНКОВА СТРУКТУРА
+         =================================================================== -->
+    <main class="main-layout">
+      <!-- Ліва рухома вертикальна шкала -->
+      <aside class="timeline-sidebar" aria-label="Хронологічна шкала епох">
+        <div class="timeline-sidebar-title">Хронологія краю</div>
+        <div class="v-timeline-track" id="vertical-timeline">
+          <div class="v-timeline-line"></div>
+          <div class="v-timeline-progress" id="v-timeline-progress"></div>
+          <!-- Вузли генеруються автоматично -->
+        </div>
+      </aside>
+
+      <!-- Права область із синхронними блоками кожної епохи -->
+      <section class="epochs-list" id="epochs-container" aria-live="polite">
+        <!-- Картки епох генеруються автоматично -->
+      </section>
+    </main>
+  </div>
+
+  <!-- =====================================================================
+       ПІДВАЛ СТОРІНКИ
+       ===================================================================== -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-info">
+        <div class="footer-title">Історичний портал Горішньоплавнівської громади та Нижнього Припсілля</div>
+        <p class="footer-disclaimer">
+          Інформація на сайті подана для загального ознайомлення і не є вичерпним чи остаточним академічним відображенням історії. Матеріали підготовлено на основі 13 краєзнавчих альманахів
+          <a href="https://kmhp.com.ua/uk" target="_blank" rel="noopener noreferrer">Краєзнавчого музею м. Горішні Плавні</a>.
         </p>
       </div>
-      <div class="flex flex-wrap items-center gap-2 shrink-0">
-        <button
-          type="button"
-          id="show-disclaimer-btn"
-          class="hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#eef2fc] border border-[#bfdbfe] text-[#3e5ab6] font-semibold hover:bg-[#e0e7ff] transition cursor-pointer"
-        >
-          <span>Примітка про джерела</span>
+
+      <div class="footer-actions">
+        <button type="button" id="show-disclaimer-btn" class="footer-btn hidden">
+          Показати примітку про джерела
         </button>
-        <a
-          href="https://kmhp.com.ua/uk"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white border border-[#cbd5e1] text-[#1e293b] font-semibold hover:border-[#3e5ab6] hover:text-[#3e5ab6] transition shadow-2xs"
-        >
+        <a href="https://kmhp.com.ua/uk" target="_blank" rel="noopener noreferrer" class="footer-btn">
           <span>Краєзнавчий музей м. Горішні Плавні</span>
           <span aria-hidden="true">↗</span>
         </a>
@@ -88,192 +805,544 @@
   </footer>
 
   <!-- =====================================================================
-       ДАНІ, CSV-ПАРСЕР ТА ЛОГІКА СИНХРОНІЗАЦІЇ
+       ДАНІ, CSV-ПАРСЕР GOOGLE ТАБЛИЦІ ТА ІНТЕРАКТИВНА ЛОГІКА
        ===================================================================== -->
   <script>
     /**
-     * НАЛАШТУВАННЯ ДЖЕРЕЛА ДАНИХ (GOOGLE ТАБЛИЦЯ):
+     * 1. ПІДКЛЮЧЕННЯ GOOGLE ТАБЛИЦІ:
      * Вставте сюди посилання з меню Google Таблиць:
      * «Файл -> Поділитися -> Опублікувати в інтернеті -> формат CSV (.csv)».
-     * Поки рядок порожній (""), сайт використовує вбудований масив FALLBACK_EPOCHS.
+     * Поки рядок порожній (""), сайт працює на вбудованих даних FALLBACK_EPOCHS.
      */
     const GOOGLE_SHEET_CSV_URL = "";
 
     /**
-     * ПЕРЕМИКАЧ ВІДОБРАЖЕННЯ БІБЛІЙНОЇ ТА ХРИСТИЯНСЬКОЇ ІСТОРІЇ:
-     * Зараз вимкнено (false), щоб не відображатися в інтерфейсі, але дані та колонка F у таблиці зберігаються.
-     * Змініть на true, коли захочете повернути цей блок на сайт.
+     * 2. ПЕРЕМИКАЧ БІБЛІЙНОЇ ТА ХРИСТИЯНСЬКОЇ ІСТОРІЇ:
+     * Зараз false — блок повністю прихований в інтерфейсі, але дані зберігаються.
+     * Змініть на true, коли захочете увімкнути цю колонку на сайті.
      */
     const SHOW_BIBLE_LAYER = false;
 
     /**
-     * РЕЗЕРВНІ ДАНІ (9 ПІДГОТОВЛЕНИХ ЕПОХ)
-<!-- ... existing code ... -->
+     * 3. ПОВНІ ДАНІ ПО 9 ІСТОРИЧНИХ ЕПОХАХ КРАЮ
+     */
+    const FALLBACK_EPOCHS = [
+      {
+        id: "stone-age",
+        period: "~40–10 тис. р. до н.е.",
+        epoch: "Кам’яний вік",
+        local: `Коли по степу ходили мамонти.
+Уявіть край без лісів, як ми їх знаємо: холодний тундростеп, де за горизонт тягнуться череди мамонтів, шерстистих носорогів і печерних левів (Panthera leo spelaea). Людина тут виживає на межі — і водночас вигадує дива: будує житла з мамонтових кісток і бивнів, накритих шкурами (цей прийом уперше відкрили у світовій практиці понад 140 років тому на Полтавщині — біля Лубен, а згодом у Межирічі та Мезині), вирізає з кістки наконечники списів, прикраси, амулети й первісні музичні інструменти.
+Коли ж приблизно 12–10 тисяч років тому льодовик тане й світ стрімко теплішає, мисливці змінюють тактику: у добу мезоліту з'являються лук зі стрілами, лижі й сани для зими та перший вірний супутник — собака, виведений із диких вовків. Біля села Підлужжя (розкопки 2003 року) археологи знаходять стоянку кукрецької культури кінця VI — початку V тис. до н.е., де давні майстри вправно вибивали крем'яні різці, скребки, проколки та пластини.
+А в неоліті (V–III тис. до н.е.) біля пониззя Псла та озера Барбара (Низи, Ємці, Підлужжя, Келеберда) відбувається велика трансформація: з'являються перші постійні поселення хліборобів і скотарів, де люди будують сталі житла та ліплять глиняний посуд.`,
+        ukraine: `• Поява перших стоянок первісних людей (Королеве на Закарпатті — бл. 1 млн років тому).
+• Розквіт мисливців на мамонтів (Мізинська та Кирилівська стоянки; найдавніші у світі житла з кісток мамонтів поблизу м. Лубни на Полтавщині).
+• Винайдення лука та стріл у добу мезоліту.
+• Перехід від привласнювального до відтворювального господарства: зародження землеробства, скотарства й гончарства (буго-дністровська та дніпро-донецька культури).`,
+        world: `• Розселення Homo sapiens по всіх континентах та вимирання неандертальців (бл. 40–30 тис. р. до н.е.).
+• Завершення останнього льодовикового періоду (бл. 11,7 тис. р. тому) і формування сучасного клімату.
+• Виникнення перших землеробських поселень на Близькому Сході («Родючий Півмісяць», Єрихон, Чатал-Гьоюк — IX–VII тис. до н.е.).
+• Приручення основних свійських тварин та винайдення кераміки у різних центрах цивілізації.`,
+        bible: `Дописемна історія людства (Книга Буття 1–11): біблійні оповіді про створення світу й людини (Адам і Єва), Едем, перших землеробів і скотарів (Каїн та Авель), життя до Всесвітнього потопу, ковчег Ноя та розселення народів після Вавилонської вежі.`
+      },
+      {
+        id: "eneolithic",
+        period: "IV–III тис. до н.е.",
+        epoch: "Енеоліт",
+        local: `Кургани-святилища й таємничі стели.
+У добу мідного віку пониззя Псла й заплава Дніпра стають перехрестям різних культурних традицій — тут зафіксовано пам'ятки середньостогівської (скелянської), квітянської (постмаріупольської), нижньомихайлівської та животилівсько-вовчанської груп, а також контакти з носіями дереївської культури. Господарство поєднувало відгінне скотарство, рибальство, мисливство та первісне землеробство.
+Поруч із побутом формувалися складні сакральні комплекси. Курган-святилище «Цегельня» біля с. Підлужжя (досліджений у 1992 р.) починався зі змієподібного рову з ритуальними ямами та похованням із червоною охрою, а згодом доповнювався стелами й кам'яними конструкціями, у яких дослідники вбачають давні індоєвропейські й ведичні символічні мотиви.
+У курганах «Кормилиця», Лавриківка та Карпівка виявлено гранітні стели, антропоморфні глиняні фігурки, прикраси з мушель і коралів та стелу з Карпівки зі знаками, близькими до петрогліфів Кам'яної Могили. На острові Турлук біля с. Орлик збереглися сліди кромлеха, а частину кам'яних стел і жертовників регіону зібрано у скансені «Святині» біля краєзнавчого музею в Горішніх Плавнях.`,
+        ukraine: `• Розквіт трипільської культури (протоміста-гіганти в Лісостепу).
+• Формування степових курганних традицій і ранньої металообробки міді на півдні та в Подніпров'ї.`,
+        world: `• Перші держави та винайдення клинопису в Месопотамії (Шумер).
+• Об'єднання Верхнього й Нижнього Єгипту в єдине царство.
+• Поширення мідних знарядь у Передній Азії та Європі.`,
+        bible: `Перші міста Межиріччя (Буття 10–11): виникнення давніх центрів біблійної географії — Вавилона, Ніневії та Ура Халдейського, звідки згодом розпочнеться покликання роду Авраама.`
+      },
+      {
+        id: "bronze-age",
+        period: "III–II тис. до н.е.",
+        epoch: "Бронзовий вік",
+        local: `Бронза, вожді й ливарні скарби.
+Коли до справи вступає бронза, життя біля Псла та Дніпра набирає нових обертів. У ранній бронзовий вік (ямна спільнота) скотарі зводять кургани над ямами з підстилкою з кори, рогож чи циновок, посипаючи поховання червоною охрою; серед знахідок — поховальні комплекси з гранітними перекриттями та вишліфовані кам'яні сокири-молоти.
+У середній бронзовий вік (катакомбна та бабинська культури / культура багатовалікової кераміки) Псел виступав помітним природним рубежем у поширенні катакомбного обряду на захід. Яскраві знахідки цього часу виявлено в курганах біля сіл Підусти, Солонці, Білани, Лавриківка та Роботівка.
+У пізній бронзовий вік та на фіналі доби (зрубна та білозерська спільноти) береги Дніпра, Псла й водойм заплави вкриваються густою мережею поселень, розвивається землеробство та власне бронзоливарне ремесло. Про це свідчать ливарні форми та бронзові скарби й знахідки біля Орлика, Потоків, Горішніх Плавнів, Лавриківки, а також рідкісний бронзовий казан біля с. Світлогірське.`,
+        ukraine: `• Поширення ямної, катакомбної, бабинської та зрубної археологічних культур.
+• Активні міжрегіональні обміни металом і сировиною від лісостепового Подніпров'я до Причорномор'я.`,
+        world: `• Будівництво Великих пірамід у Єгипті (Стародавнє царство).
+• Розквіт мінойської та мікенської цивілізацій в Егейському світі.
+• Широке освоєння бронзової металургії в Європі та Азії.`,
+        bible: `Доба патріархів, Вихід і Закон (Буття 12–50; Вихід; Судді): мандрівка Авраама з Ура до Ханаану; історія Ісаака, Якова та Йосифа в Єгипті; Вихід євреїв з Єгипту на чолі з Мойсеєм, отримання Десяти заповідей на горі Синай (бл. XIII ст. до н.е.) та доба Суддів.`
+      },
+      {
+        id: "scythian-era",
+        period: "X–IV ст. до н.е.",
+        epoch: "Скіфська доба",
+        local: `Фронтир біля переправ: кочівники та хлібороби.
+На межі лісостепу й степу, біля стратегічних дніпровських переправ, сформувалася контактна зона між осілими землеробами заплав і степовими кочівниками. У передскіфський час (XI/X — VII ст. до н.е.) у заплавних урочищах існували поселення білогрудівської та чорноліської культур (заказник «Лісові озера» біля Редутів, с. Келеберда / х. Павлівка, курган «Три брати» біля Пришиба). На поселенні Солошине знайдено червоноглиняний кубок жаботинського типу з різьбленим орнаментом, а біля с. Світлогірське — клепаний бронзовий казанок IX–VIII ст. до н.е. гальштатської культури.
+У кочовий курганний горизонт (VIII — IV ст. до н.е.) на вододілах і надпсільських терасах з'являються виразні підкурганні поховання: жриці/віщунки у с. Волошине (курган № 1/2005) з роговою шпилькою, оздобленою фігуркою гірського козла в передньоазійських традиціях, дитяче поховання біля Волошиного з масивною золотою підвіскою, кенотаф на Чирвинському горбі (с. Дмитрівка), поховання у Підустах та знахідки озброєння (меч-акінак біля Редутів, зооморфне навершя нахрапника біля Лавриківки).
+Поруч у заплавах (V — IV ст. до н.е.) процвітала смуга осілих селищ — Золотнишине І, Барбара ІІ, Дмитрівка І та ІІІ, Редути ІІ, Низи ІІІ та селище біля Солошиного, мешканці яких поєднували орне землеробство, випас худоби та рибальство.`,
+        ukraine: `• Панування Великої Скіфії у причорноморських степах.
+• Розквіт великих укріплених городищ Лісостепу (зокрема Більського городища).
+• Заснування античних грецьких полісів у Північному Причорномор'ї (Ольвія, Пантікапей, Херсонес).`,
+        world: `• Класична Греція та східні походи Александра Македонського.
+• Розквіт Перської держави Ахеменідів.
+• Становлення Римської республіки в Середземномор'ї.`,
+        bible: `Царства, пророки й Храм (Книги Царів, Пророків, Ездри та Неємії): правління Саула, Давида й Соломона (X ст. до н.е.), спорудження Першого Храму в Єрусалимі; поділ на Ізраїль та Юдею; служіння великих пророків; Вавилонський полон (586 р. до н.е.) та відбудова Другого Храму за перського царя Кіра.`
+      },
+      {
+        id: "sarmatians",
+        period: "III ст. до н.е. – III ст. н.е.",
+        epoch: "Сармати й античні зв'язки",
+        local: `Амфори з-за моря та вершники степу.
+Наприкінці I тис. до н.е. край залишався обжитим і включеним у далекі торговельні маршрути з Північним Причорномор'ям. У пізньоскіфський період (III — I ст. до н.е.) на поселеннях і в похованнях осідає античний імпорт: уламки грецьких елліністичних та кнідських амфор (курган біля с. Кузьменки / Кириленки, Лучки Лівобережні), античне скло, ґрунтове поховання біля с. Дмитрівка, знахідки біля Світлогірського, Григоро-Бригадирівки (Овчаренки І) та Кишеньок.
+У сарматську добу (III ст. до н.е. — III ст. н.е.) у степах утверджуються сарматські племена (зокрема роксолани), які залишали впускні поховання в давніх курганах біля Горішніх Плавнів, Єристівки, Лавриківки та Солонців. У цих комплексах археологи зафіксували гончарні глеки, бронзову ситулу (відерце), срібні й бронзові фалари кінської збруї. Прибережне осіле населення зберегло спадкоємність і згодом увійшло до кола пам'яток черняхівської культури.`,
+        ukraine: `• Зміна скіфського панування сарматськими племенами (роксолани, язиги, алани).
+• Існування пізньоскіфських городищ на Нижньому Дніпрі та в Криму.
+• Поява римських гарнізонів у античних містах Причорномор'я.`,
+        world: `• Піднесення та розквіт Римської імперії (доба Принципату).
+• Становлення Великого шовкового шляху між Азією та Європою.
+• Правління династії Хань у Китаї.`,
+        bible: `Новий Завіт та апостольська доба: Маккавейське повстання в Юдеї (II ст. до н.е.); народження, земне служіння, розп'яття та Воскресіння Ісуса Христа; місіонерські подорожі апостолів Петра й Павла Римською імперією та написання книг Нового Завіту (I ст. н.е.).`
+      },
+      {
+        id: "roman-era",
+        period: "II–IV ст. н.е.",
+        epoch: "Римський час",
+        local: `Хліб на експорт і срібло цезарів.
+У III–IV ст. н.е. пониззя Псла увійшло до зони провінційно-римських впливів і розквіту поліетнічної черняхівської культури, що об'єднала германські (готські), пізньоскіфські, сарматські та ранньослов'янські елементи.
+Уздовж Дніпра та стариці Псла виникла густа смуга неукріплених поселень — Барбара І (де археологи зафіксували поєднання готського «довгого будинку» з вельбарською керамікою та нижньодніпровських традицій), великі Дмитрівка І та ІІІ (площею понад 5 га із заглибленими каркасно-глинобитними житлами), а також селища біля Солошиного (Ісаївка ІІ), Лавриківки, Келеберди, Низів, Піддубного, Василенків, Салівки, Придніпрянського та хутора Компанійці.
+Основою економіки було орне землеробство (залізні наральники, чересла, коси, серпи) та скотарство, а гончарі виготовляли на крузі понад 80% усього посуду. Експорт зерна приносив у край срібну римську монету та імпортні речі: знайдено денарії імператора Адріана (біля с. Єристівка) та імператриці Фаустіни (Дмитрівка), монети з Келеберди, Солошиного й Компанійського могильника, бронзову вагову гирьку (Дмитрівка ІІІ), уламки амфор, скляних кубків і сердолікові прикраси (Лавриківка, Підусти).`,
+        ukraine: `• Розквіт черняхівської культури від Дністра до Сіверського Дінця.
+• Формування Готського племінного союзу (держави Германаріха) та ранньослов'янської київської культури.`,
+        world: `• Золота доба та криза III ст. у Римській імперії.
+• Поділ Римської імперії на Західну та Східну (Візантію).`,
+        bible: `Раннє християнство та Вселенські собори: доба перших мучеників і катакомбної церкви; Міланський едикт імператора Костянтина (313 р.), який легалізував християнство; Нікейський (325 р.) і Константинопольський (381 р.) Вселенські собори, формування Символу віри та канону Біблії.`
+      },
+      {
+        id: "migration-period",
+        period: "IV–VIII ст. н.е.",
+        epoch: "Переселення народів",
+        local: `Вогонь над Барбарою і тиша змін.
+На межі IV–V ст. н.е. рух кочових племен зі сходу докорінно змінив карту регіону. На поселенні Барбара І розкопки зафіксували сліди раптової пожежі першої половини V ст. н.е. — у завалі згорілої будівлі знайдено трилопатеве залізне вістря гунської стріли, зігнуте від удару вістря списа та загиблу дитину. Життя на великих черняхівських селищах обірвалося.
+У добу київської, пеньківської та колочинської культур (III/V — VIII ст. н.е.) після занепаду гончарного круга місцеве ранньослов'янське населення (предки літописних антів і сіверян) повернулося до ліпного посуду й невеликих прибережних селищ.
+Серед знакових знахідок цієї епохи — бронзова лунниця з виїмчастими червоними емалями київської культури, знайдена навесні 2020 р. у с. Мотрине, а також селища пеньківської культури V–VIII ст. біля Солошиного, Кишеньок, Келеберди, Дмитрівки та в урочищі Барбара з характерним ліпним посудом і глиняними сковорідками.`,
+        ukraine: `• Гунська навала (375 р.) і формування держави Аттіли.
+• Становлення ранньослов'янських союзів антів і склавинів.
+• Походи аварів та виникнення Хозарського каганату в степах.`,
+        world: `• Падіння Західної Римської імперії (476 р.) та утворення варварських королівств у Європі.
+• Розквіт Візантійської імперії за правління Юстиніана.
+• Виникнення ісламу та Арабського халіфату.`,
+        bible: `Християнська Європа та Візантія: спорудження собору Святої Софії в Константинополі (537 р.); розквіт чернецтва на Сході й Заході; хрещення народів Західної Європи та богословські собори Церкви.`
+      },
+      {
+        id: "rus-and-steppe",
+        period: "IX–XIII ст.",
+        epoch: "Русь і Степ",
+        local: `На відкритому пограниччі Русі.
+Офіційний укріплений рубіж Переяславського князівства проходив по Посуллю (фортеці Воїнь, Желні, Римів), а пониззя Псла залишалося відкритою прикордонною смугою між землеробським світом Русі та кочовим Степом.
+На Чирвинському горбі біля с. Дмитрівка досліджено дитячий некрополь кінця IX — початку X ст. (суботицького типу) давніх угрів (мадяр) періоду їхньої міграції на захід — із деталями золотої посмертної маски, золотими сережками та срібними поясними бляшками.
+У XII — XIII ст. між Золотнишиним та озером Барбара діяло давньоруське сільське поселення з повноцінною кузнею, залізними наконечниками списів і стріл та гончарним посудом; в районі профілакторію ПГЗК у 1989 р. зафіксовано залишки укріпленого пункту (форту), а сліди поселень і висілків простежено біля Дмитрівки І, Келеберди, Орлика ІІ та хуторів Суки й Перев'язки. Через край проходили степові походи руських князів (зокрема Володимира Мономаха проти половців).
+Поруч у курганах Цегельня, Кормилиця, біля сіл Підлужжя, Єристівка та Кобелячок досліджено половецькі поховання зі зброєю, деталями сідел зі срібними накладками, модельками казанів і набором кісток для ворожіння; поблизу Єристівки знайдено половецьку кам'яну скульптуру («бабу»).`,
+        ukraine: `• Розквіт та феодальна роздробленість Київської Русі.
+• Князівство Переяславське як щит Русі від кочового Степу.
+• Перша літописна згадка назви «Україна» (1187 р., Переяславщина).`,
+        world: `• Хрещення Скандинавії та Центральної Європи.
+• Епоха Хрестових походів та заснування перших європейських університетів.`,
+        bible: `Хрещення слов'ян і Великий розкол: місія Кирила і Мефодія та переклад Святого Письма слов'янською мовою (IX ст.); Хрещення Русі князем Володимиром (988 р.); Велика схизма 1054 року — поділ християнства на Православну та Католицьку церкви.`
+      },
+      {
+        id: "horde-and-wild-field",
+        period: "XIII–XVI ст.",
+        epoch: "Орда і Дике Поле",
+        local: `Митниці біля бродів, уходники й «Дике Поле».
+Після монгольської навали середина XIII — XIV ст. не стала часом повного запустіння краю: осілі жителі поблизу Барбари й Дмитрівки продовжували господарювати, обслуговуючи стратегічні дніпровські переправи — «Низянську» (біля Редутів) та Келебердянський перевіз.
+У курганах біля хутора Волошине розкопано багате жіноче мусульманське поховання XIV ст. із золотими прикрасами та срібною циліндричною амулетницею, а в урочищі Мечеть (с. Кишеньки) виявлено мусульманський некрополь із цегляними надгробками, звідки походить уламок срібної пайцзи з арабським написом. Біля броду через Сухий Кобелячок знайдено срібний дирхем м. Алмалик (сер. XIII ст.), а біля с. Павлівка — бронзовий замочок-коник волзько-булгарської роботи.
+У пізньому Середньовіччі (XV — XVI ст.), після посилення кримськотатарських набігів наприкінці XV ст. (зокрема 1482 р.), густа мережа осілих сіл згасла, і край перетворився на степове порубіжжя («Дике Поле»). Проте у гирлі Псла діяв сезонний «Псьольський уход» (рибальство, бортництво, мисливство), де господарювали уходники з Канева, Черкас, київських монастирів та місцеві севрюки. У XVI ст. Міхалон Литвин згадує переправу Гербердеїв Ріг (Келеберда) як важливий рубіж контролю над степовими шляхами, звідки наприкінці XVI — у XVII ст. розпочалося козацьке освоєння території.`,
+        ukraine: `• Монгольська навала (1239–1240 рр.) та золотоординське панування.
+• Входження українських земель до Великого князівства Литовського та Речі Посполитої.
+• Виникнення Кримського ханства та зародження українського козацтва.`,
+        world: `• Імперія Чингізідів від Китаю до Дунаю.
+• Епоха Відродження (Ренесансу) в Європі.
+• Падіння Константинополя (1453 р.) та доба Великих географічних відкриттів.`,
+        bible: `Друкована Біблія, Реформація та українські переклади: винайдення друкарства Йоганном Гутенбергом і перша друкована Біблія (1455 р.); початок Реформації в Європі (Мартін Лютер, 1517 р.); в Україні — створення Пересопницького Євангелія (1556–1561 рр.) та друк Острозької Біблії (1581 р.).`
+      }
+    ];
+
+    /* =====================================================================
+       СТАН ДОДАТКУ ТА DOM-ЕЛЕМЕНТИ
+       ===================================================================== */
+    let activeEpochs = [];
+    let currentEpochIndex = 0;
+    let scrollObserver = null;
+
     const layerVisibility = {
       ukraine: true,
       world: true,
       bible: SHOW_BIBLE_LAYER
     };
 
-    // DOM-елементи
-<!-- ... existing code ... -->
-            <!-- Картка 3: Біблійна та християнська історія (рендериться лише коли SHOW_BIBLE_LAYER = true) -->
-            ${
-              SHOW_BIBLE_LAYER
-                ? `
-            <div
-              data-layer="bible"
-              class="context-box bg-[#fef9ee] border border-[#fde68a] border-l-4 border-l-[#b45309] rounded-xl p-4 sm:p-5 shadow-2xs"
-            >
-              <div class="flex items-center gap-2 mb-1.5">
-                <span class="w-2 h-2 rounded-full bg-[#b45309]"></span>
-                <h3 class="text-xs font-bold uppercase tracking-wider text-[#92400e]">
-                  Біблійна та християнська історія
-                </h3>
+    const verticalTimeline = document.getElementById("vertical-timeline");
+    const vTimelineProgress = document.getElementById("v-timeline-progress");
+    const epochsContainer = document.getElementById("epochs-container");
+    const mobileEpochSelect = document.getElementById("mobile-epoch-select");
+    const dataSourceBadge = document.getElementById("data-source-badge");
+
+    /* =====================================================================
+       RFC-СУМІСНИЙ CSV-ПАРСЕР ДЛЯ GOOGLE ТАБЛИЦЬ
+       ===================================================================== */
+    function parseCSV(csvText) {
+      const rows = [];
+      let currentRow = [];
+      let currentField = "";
+      let insideQuotes = false;
+
+      for (let i = 0; i < csvText.length; i++) {
+        const char = csvText[i];
+        const nextChar = csvText[i + 1];
+
+        if (insideQuotes) {
+          if (char === '"' && nextChar === '"') {
+            currentField += '"';
+            i++;
+          } else if (char === '"') {
+            insideQuotes = false;
+          } else {
+            currentField += char;
+          }
+        } else {
+          if (char === '"') {
+            insideQuotes = true;
+          } else if (char === ",") {
+            currentRow.push(currentField.trim());
+            currentField = "";
+          } else if (char === "\r" && nextChar === "\n") {
+            currentRow.push(currentField.trim());
+            rows.push(currentRow);
+            currentRow = [];
+            currentField = "";
+            i++;
+          } else if (char === "\n" || char === "\r") {
+            currentRow.push(currentField.trim());
+            rows.push(currentRow);
+            currentRow = [];
+            currentField = "";
+          } else {
+            currentField += char;
+          }
+        }
+      }
+
+      if (currentField.length > 0 || currentRow.length > 0) {
+        currentRow.push(currentField.trim());
+        rows.push(currentRow);
+      }
+
+      return rows;
+    }
+
+    async function loadEpochsData() {
+      if (!GOOGLE_SHEET_CSV_URL || GOOGLE_SHEET_CSV_URL.trim() === "") {
+        dataSourceBadge.textContent = `${FALLBACK_EPOCHS.length} історичних епох`;
+        return FALLBACK_EPOCHS;
+      }
+
+      try {
+        dataSourceBadge.textContent = "Оновлення даних...";
+        const response = await fetch(GOOGLE_SHEET_CSV_URL.trim());
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+        const csvText = await response.text();
+        const rows = parseCSV(csvText);
+
+        // Пропускаємо рядок заголовків (рядок 0)
+        const parsedEpochs = rows
+          .slice(1)
+          .filter((cols) => cols.length >= 3 && (cols[0] || cols[1] || cols[2]))
+          .map((cols, index) => ({
+            id: `sheet-epoch-${index + 1}`,
+            period: cols[0] || "",
+            epoch: cols[1] || `Епоха ${index + 1}`,
+            local: cols[2] || "",
+            ukraine: cols[3] || "",
+            world: cols[4] || "",
+            bible: cols[5] || ""
+          }));
+
+        if (parsedEpochs.length === 0) {
+          throw new Error("Таблиця порожня або має іншу структуру колонок");
+        }
+
+        dataSourceBadge.textContent = `Google Таблиця (${parsedEpochs.length} епох)`;
+        return parsedEpochs;
+      } catch (err) {
+        console.warn("Не вдалося завантажити Google Таблицю, використано резервні дані:", err);
+        dataSourceBadge.textContent = `${FALLBACK_EPOCHS.length} історичних епох`;
+        return FALLBACK_EPOCHS;
+      }
+    }
+
+    /* =====================================================================
+       ФОРМАТУВАННЯ ТЕКСТУ ДЛЯ ВІДОБРАЖЕННЯ
+       ===================================================================== */
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function parseLocalStory(rawText) {
+      const lines = String(rawText)
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .filter(Boolean);
+
+      if (lines.length === 0) {
+        return { heading: "", paragraphs: [] };
+      }
+
+      // Якщо перший рядок короткий (заголовок сцени), виділяємо його як заголовок картки
+      let heading = "";
+      let bodyLines = lines;
+
+      if (lines[0].length <= 95 && lines.length > 1) {
+        heading = lines[0];
+        bodyLines = lines.slice(1);
+      }
+
+      return {
+        heading,
+        paragraphs: bodyLines
+      };
+    }
+
+    function formatContextLines(rawText) {
+      const lines = String(rawText)
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .filter(Boolean);
+
+      return lines
+        .map((line) => `<p>${escapeHTML(line)}</p>`)
+        .join("");
+    }
+
+    /* =====================================================================
+       ПОБУДОВА ІНТЕРФЕЙСУ (ШКАЛА + КАРТКИ ЕПОХ)
+       ===================================================================== */
+    function renderPortal(epochs) {
+      activeEpochs = epochs;
+
+      // Очищаємо попередні вузли шкали, залишаючи лінію та індикатор прогресу
+      const oldButtons = verticalTimeline.querySelectorAll(".v-timeline-item");
+      oldButtons.forEach((btn) => btn.remove());
+      mobileEpochSelect.innerHTML = "";
+      epochsContainer.innerHTML = "";
+
+      epochs.forEach((item, index) => {
+        // 1. Вузол на вертикальній шкалі ліворуч
+        const navBtn = document.createElement("button");
+        navBtn.type = "button";
+        navBtn.className = "v-timeline-item";
+        navBtn.dataset.index = String(index);
+        navBtn.innerHTML = `
+          <span class="v-timeline-dot" aria-hidden="true"></span>
+          <span class="v-node-period">${escapeHTML(item.period)}</span>
+          <span class="v-node-title">${escapeHTML(item.epoch)}</span>
+        `;
+        navBtn.addEventListener("click", () => scrollToEpoch(item.id));
+        verticalTimeline.appendChild(navBtn);
+
+        // 2. Опція для мобільного випадаючого списку
+        const opt = document.createElement("option");
+        opt.value = item.id;
+        opt.textContent = `${item.period} — ${item.epoch}`;
+        mobileEpochSelect.appendChild(opt);
+
+        // 3. Рядок епохи (Локальна історія + синхронні картки праворуч)
+        const { heading, paragraphs } = parseLocalStory(item.local);
+        const row = document.createElement("article");
+        row.id = `epoch-${item.id}`;
+        row.className = "epoch-row";
+        row.dataset.index = String(index);
+
+        const bibleCardHTML = SHOW_BIBLE_LAYER
+          ? `
+            <div class="context-card bible" data-layer="bible">
+              <div class="context-card-header">
+                <span class="context-dot"></span>
+                <h3 class="context-card-title">Біблійна та християнська історія</h3>
               </div>
-              <div class="text-sm text-[#334155] leading-relaxed space-y-1.5">
-                ${formatContextText(item.bible)}
+              <div class="context-card-body">
+                ${formatContextLines(item.bible)}
               </div>
             </div>
-            `
-                : ""
-            }
+          `
+          : "";
+
+        row.innerHTML = `
+          <div class="local-card">
+            <div class="epoch-meta-bar">
+              <span class="epoch-period-pill">${escapeHTML(item.period)}</span>
+              <span class="epoch-name-tag">${escapeHTML(item.epoch)}</span>
+            </div>
+            ${heading ? `<h2 class="local-story-heading">${escapeHTML(heading)}</h2>` : ""}
+            <div class="local-story-body">
+              ${paragraphs.map((p) => `<p>${escapeHTML(p)}</p>`).join("")}
+            </div>
+          </div>
+
+          <div class="context-stack">
+            <div class="context-card ukraine" data-layer="ukraine">
+              <div class="context-card-header">
+                <span class="context-dot"></span>
+                <h3 class="context-card-title">Події в Україні</h3>
+              </div>
+              <div class="context-card-body">
+                ${formatContextLines(item.ukraine)}
+              </div>
+            </div>
+
+            <div class="context-card world" data-layer="world">
+              <div class="context-card-header">
+                <span class="context-dot"></span>
+                <h3 class="context-card-title">Події у світі</h3>
+              </div>
+              <div class="context-card-body">
+                ${formatContextLines(item.world)}
+              </div>
+            </div>
+
+            ${bibleCardHTML}
           </div>
         `;
 
-        epochsContainer.appendChild(section);
+        epochsContainer.appendChild(row);
       });
 
       applyContextVisibility();
     }
 
-    /**
-     * Плавний перехід до потрібної епохи
-     */
     function scrollToEpoch(epochId) {
       const target = document.getElementById(`epoch-${epochId}`);
       if (!target) return;
-      const headerOffset = 96;
-      const topPos = target.getBoundingClientRect().top + window.scrollY - headerOffset;
+      const offset = 88;
+      const topPos = target.getBoundingClientRect().top + window.scrollY - offset;
       window.scrollTo({ top: topPos, behavior: "smooth" });
     }
 
-    /**
-     * 2. ВМИКАННЯ ТА ВИМИКАННЯ ПАРАЛЕЛЬНИХ СТОВПЧИКІВ БІЛЯ КОЖНОЇ ЕПОХИ
-     */
-    function initLayerCheckboxes() {
+    /* =====================================================================
+       ВМИКАННЯ ТА ВИМИКАННЯ КОЛОНОК КОНТЕКСТУ (УКРАЇНА / СВІТ)
+       ===================================================================== */
+    function initLayerControls() {
       const bibleLabel = document.getElementById("lbl-bible");
       if (bibleLabel) {
-        if (SHOW_BIBLE_LAYER) {
-          bibleLabel.classList.remove("hidden");
-          bibleLabel.classList.add("inline-flex");
-        } else {
-          bibleLabel.classList.add("hidden");
-          bibleLabel.classList.remove("inline-flex");
-        }
+        bibleLabel.classList.toggle("hidden", !SHOW_BIBLE_LAYER);
       }
 
-      const layers = SHOW_BIBLE_LAYER ? ["ukraine", "world", "bible"] : ["ukraine", "world"];
+      const activeKeys = SHOW_BIBLE_LAYER ? ["ukraine", "world", "bible"] : ["ukraine", "world"];
 
-      layers.forEach((layer) => {
-        const checkbox = document.getElementById(`chk-${layer}`);
-        const label = document.getElementById(`lbl-${layer}`);
-        if (!checkbox || !label) return;
+      activeKeys.forEach((key) => {
+        const chk = document.getElementById(`chk-${key}`);
+        const lbl = document.getElementById(`lbl-${key}`);
+        if (!chk || !lbl) return;
 
-        checkbox.addEventListener("change", () => {
-          layerVisibility[layer] = checkbox.checked;
-          label.dataset.active = String(checkbox.checked);
+        chk.addEventListener("change", () => {
+          layerVisibility[key] = chk.checked;
+          lbl.dataset.active = String(chk.checked);
           applyContextVisibility();
         });
       });
     }
 
     function applyContextVisibility() {
-      ["ukraine", "world", "bible"].forEach((layer) => {
-        const isVisible = layer === "bible" ? SHOW_BIBLE_LAYER && layerVisibility.bible : layerVisibility[layer];
-        const boxes = document.querySelectorAll(`.context-box[data-layer="${layer}"]`);
-        boxes.forEach((box) => {
-          box.style.display = isVisible ? "block" : "none";
-        });
+      const showUkraine = layerVisibility.ukraine;
+      const showWorld = layerVisibility.world;
+      const showBible = SHOW_BIBLE_LAYER && layerVisibility.bible;
+
+      document.querySelectorAll('.context-card[data-layer="ukraine"]').forEach((el) => {
+        el.classList.toggle("hidden", !showUkraine);
       });
 
-      const hasAnyLayer =
-        layerVisibility.ukraine || layerVisibility.world || (SHOW_BIBLE_LAYER && layerVisibility.bible);
-
-      const localCards = document.querySelectorAll(".local-card");
-      const contextColumns = document.querySelectorAll(".context-column");
-
-      localCards.forEach((card) => {
-        if (hasAnyLayer) {
-          card.classList.remove("lg:col-span-12");
-          card.classList.add("lg:col-span-7");
-        } else {
-          card.classList.remove("lg:col-span-7");
-          card.classList.add("lg:col-span-12");
-        }
+      document.querySelectorAll('.context-card[data-layer="world"]').forEach((el) => {
+        el.classList.toggle("hidden", !showWorld);
       });
 
-      contextColumns.forEach((col) => {
-        col.style.display = hasAnyLayer ? "block" : "none";
+      document.querySelectorAll('.context-card[data-layer="bible"]').forEach((el) => {
+        el.classList.toggle("hidden", !showBible);
+      });
+
+      const hasAnyContext = showUkraine || showWorld || showBible;
+
+      document.querySelectorAll(".context-stack").forEach((stack) => {
+        stack.classList.toggle("hidden", !hasAnyContext);
+      });
+
+      document.querySelectorAll(".epoch-row").forEach((row) => {
+        row.classList.toggle("single-column", !hasAnyContext);
       });
     }
 
-    /**
-     * 3. ПІДСВІТКА АКТИВНОЇ ЕПОХИ НА ВЕРТИКАЛЬНІЙ ШКАЛІ ПІД ЧАС ПРОКРУТКИ
-     */
-    function setActiveVerticalNode(index) {
+    /* =====================================================================
+       СИНХРОНІЗАЦІЯ ВЕРТИКАЛЬНОЇ ШКАЛИ ПІД ЧАС ПРОКРУТКИ
+       ===================================================================== */
+    function setActiveEpoch(index) {
       if (index < 0 || index >= activeEpochs.length) return;
       currentEpochIndex = index;
 
-      const navItems = verticalTimeline.querySelectorAll(".v-timeline-item");
-      navItems.forEach((btn, idx) => {
+      const items = verticalTimeline.querySelectorAll(".v-timeline-item");
+      items.forEach((btn, idx) => {
         btn.classList.toggle("active", idx === index);
       });
 
-      const sections = epochsContainer.querySelectorAll(".epoch-section");
-      sections.forEach((sec, idx) => {
-        sec.classList.toggle("is-current", idx === index);
+      const rows = epochsContainer.querySelectorAll(".epoch-row");
+      rows.forEach((row, idx) => {
+        row.classList.toggle("is-current", idx === index);
       });
 
-      const percent =
-        activeEpochs.length > 1 ? (index / (activeEpochs.length - 1)) * 96 : 0;
-      vTimelineProgress.style.height = `${percent}%`;
+      const progressPercent =
+        activeEpochs.length > 1 ? (index / (activeEpochs.length - 1)) * 94 : 0;
+      vTimelineProgress.style.height = `${progressPercent}%`;
 
-      mobileEpochSelect.value = activeEpochs[index].id;
+      if (mobileEpochSelect.value !== activeEpochs[index].id) {
+        mobileEpochSelect.value = activeEpochs[index].id;
+      }
     }
 
-    function initScrollTracking() {
+    function initScrollObserver() {
       if (scrollObserver) {
         scrollObserver.disconnect();
       }
 
-      const sections = document.querySelectorAll(".epoch-section");
-
+      const rows = document.querySelectorAll(".epoch-row");
       scrollObserver = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
             if (entry.isIntersecting) {
               const idx = Number(entry.target.dataset.index);
               if (idx !== currentEpochIndex) {
-                setActiveVerticalNode(idx);
+                setActiveEpoch(idx);
               }
             }
           });
         },
         {
           root: null,
-          rootMargin: "-18% 0px -62% 0px",
+          rootMargin: "-16% 0px -64% 0px",
           threshold: 0
         }
       );
 
-      sections.forEach((section) => scrollObserver.observe(section));
+      rows.forEach((row) => scrollObserver.observe(row));
     }
 
-    /**
-     * Керування згортанням/показом верхнього дисклеймера
-     */
-    function initDisclaimerBanner() {
+    /* =====================================================================
+       КЕРУВАННЯ ДИСКЛЕЙМЕРОМ
+       ===================================================================== */
+    function initDisclaimer() {
       const banner = document.getElementById("disclaimer-banner");
       const dismissBtn = document.getElementById("dismiss-disclaimer-btn");
       const showBtn = document.getElementById("show-disclaimer-btn");
@@ -292,20 +1361,21 @@
       });
     }
 
-    // Мобільний перехід через випадаючий список
     mobileEpochSelect.addEventListener("change", (e) => {
       scrollToEpoch(e.target.value);
     });
 
-    // Ініціалізація при завантаженні сторінки
+    /* =====================================================================
+       ЗАПУСК ПОРТАЛУ
+       ===================================================================== */
     window.addEventListener("DOMContentLoaded", async () => {
-      initLayerCheckboxes();
-      initDisclaimerBanner();
+      initLayerControls();
+      initDisclaimer();
 
       const epochs = await loadEpochsData();
       renderPortal(epochs);
-      setActiveVerticalNode(0);
-      initScrollTracking();
+      setActiveEpoch(0);
+      initScrollObserver();
     });
   </script>
 </body>
