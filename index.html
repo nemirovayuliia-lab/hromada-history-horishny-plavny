@@ -598,6 +598,71 @@
     }
 
     /* =====================================================================
+       ПЛАВАЮЧЕ ВІКНО КАРТИ (ПРАВИЙ НИЖНІЙ КУТ + ПОВНОЕКРАННИЙ РЕЖИМ)
+       ===================================================================== */
+    .sticky-map-box {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      width: 340px;
+      z-index: 60;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+      transition: all 0.25s ease;
+    }
+
+    .sticky-map-box.expanded {
+      top: 24px;
+      left: 24px;
+      right: 24px;
+      bottom: 24px;
+      width: auto;
+      z-index: 120;
+    }
+
+    .sticky-map-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      background-color: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-color);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    #expandMapBtn {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 0.85rem;
+      color: var(--text-main);
+    }
+
+    #expandMapBtn:hover {
+      border-color: var(--accent-blue);
+      color: var(--accent-blue);
+    }
+
+    #epochMapFrame {
+      width: 100%;
+      height: 250px;
+      border: 0;
+      display: block;
+    }
+
+    .sticky-map-box.expanded #epochMapFrame {
+      height: calc(100% - 37px);
+    }
+
+    /* =====================================================================
        ПІДВАЛ СТОРІНКИ
        ===================================================================== */
     .site-footer {
@@ -686,6 +751,14 @@
       .container, .footer-inner { padding-left: 16px; padding-right: 16px; }
       .local-card { padding: 20px 18px; }
       .local-story-heading { font-size: 1.24rem; }
+      .sticky-map-box {
+        right: 12px;
+        bottom: 12px;
+        width: 280px;
+      }
+      #epochMapFrame {
+        height: 200px;
+      }
     }
   </style>
 </head>
@@ -788,6 +861,15 @@
       </div>
     </div>
   </footer>
+
+  <!-- ПЛАВАЮЧА КАРТА ЕПОХИ -->
+  <div class="sticky-map-box" id="stickyMapBox">
+    <div class="sticky-map-header">
+      <span>Карта епохи</span>
+      <button type="button" id="expandMapBtn" title="На весь екран">⤢</button>
+    </div>
+    <iframe id="epochMapFrame" src="map-panel.html" loading="lazy"></iframe>
+  </div>
 
   <!-- ЛОГІКА ЗАВАНТАЖЕННЯ ТАБЛИЦІ ТА ІНТЕРАКТИВНОЇ ШКАЛИ -->
   <script>
@@ -1227,8 +1309,17 @@
     }
 
     /* =====================================================================
-       СИНХРОНІЗАЦІЯ ШКАЛИ ПРИ ПРОКРУТЦІ
+       СИНХРОНІЗАЦІЯ ШКАЛИ ТА КАРТИ ПРИ ПРОКРУТЦІ
        ===================================================================== */
+    function syncMapWithEpoch(epochObj) {
+      const frame = document.getElementById("epochMapFrame");
+      if (!frame || !frame.contentWindow || !epochObj) return;
+
+      // Формуємо рядок вигляду "III–II тис. до н.е. — Бронзовий вік", як у полі epoch_id у QGIS
+      const fullEpochLabel = `${epochObj.period} — ${epochObj.epoch}`;
+      frame.contentWindow.postMessage({ type: "SET_EPOCH", epochId: fullEpochLabel }, "*");
+    }
+
     function setActiveEpoch(index) {
       if (index < 0 || index >= activeEpochs.length) return;
       currentEpochIndex = index;
@@ -1248,6 +1339,9 @@
       if (mobileEpochSelect.value !== activeEpochs[index].id) {
         mobileEpochSelect.value = activeEpochs[index].id;
       }
+
+      // Оновлюємо карту відповідно до активної епохи
+      syncMapWithEpoch(activeEpochs[index]);
     }
 
     function initScrollObserver() {
@@ -1271,6 +1365,27 @@
       );
 
       rows.forEach((row) => scrollObserver.observe(row));
+    }
+
+    // Розгортання карти на весь екран і синхронізація після завантаження iframe
+    const stickyMapBox = document.getElementById("stickyMapBox");
+    const expandMapBtn = document.getElementById("expandMapBtn");
+    const epochMapFrame = document.getElementById("epochMapFrame");
+
+    if (expandMapBtn && stickyMapBox) {
+      expandMapBtn.addEventListener("click", () => {
+        const isExpanded = stickyMapBox.classList.toggle("expanded");
+        expandMapBtn.textContent = isExpanded ? "✕" : "⤢";
+        expandMapBtn.title = isExpanded ? "Згорнути" : "На весь екран";
+      });
+    }
+
+    if (epochMapFrame) {
+      epochMapFrame.addEventListener("load", () => {
+        if (activeEpochs[currentEpochIndex]) {
+          syncMapWithEpoch(activeEpochs[currentEpochIndex]);
+        }
+      });
     }
 
     /* =====================================================================
