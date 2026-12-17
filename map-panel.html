@@ -3,288 +3,590 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Карта епох</title>
-  <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
-  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <title>Карта епохи — Горішні Плавні та Нижнє Припсілля</title>
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body, #map { width: 100%; height: 100%; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f8f7f4; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-    .controls {
-      position: top;
+    html, body, #map {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background-color: #f4f2ec;
+    }
+
+    /* Інформаційна плашка активної епохи */
+    .epoch-status-pill {
       position: absolute;
       top: 10px;
       left: 10px;
-      right: 52px;
-      z-index: 2;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
+      z-index: 10;
+      max-width: calc(100% - 62px);
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(6px);
+      border: 1px solid #e2e0d8;
+      border-radius: 10px;
+      padding: 6px 10px;
+      box-shadow: 0 2px 8px rgba(30, 36, 48, 0.08);
       pointer-events: none;
     }
-    .pill {
-      pointer-events: auto;
-      background: rgba(255, 255, 255, 0.94);
-      border: 1px solid #d8d5cc;
+
+    .epoch-status-title {
+      font-size: 12px;
+      font-weight: 700;
       color: #1e2430;
-      border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-      backdrop-filter: blur(4px);
-    }
-    .pill.active {
-      background: #3e5ab6;
-      border-color: #3e5ab6;
-      color: #fff;
-    }
-    .epoch-badge {
-      position: absolute;
-      bottom: 10px;
-      left: 10px;
-      z-index: 2;
-      max-width: calc(100% - 20px);
-      background: rgba(255, 255, 255, 0.94);
-      border: 1px solid #d8d5cc;
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 11px;
-      color: #2b3340;
+      line-height: 1.25;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
+
+    .epoch-status-count {
+      font-size: 11px;
+      color: #5a6475;
+      margin-top: 2px;
+    }
+
+    /* Кнопка повернення фокусу на об'єкти епохи */
+    .center-btn {
+      position: absolute;
+      bottom: 28px;
+      left: 10px;
+      z-index: 10;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid #d5d2c8;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #1e2430;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(30, 36, 48, 0.1);
+      transition: all 0.15s ease;
+    }
+
+    .center-btn:hover {
+      border-color: #3e5ab6;
+      color: #3e5ab6;
+    }
+
+    /* Міні-підказка при наведенні */
+    .hover-tooltip {
+      position: absolute;
+      z-index: 15;
+      pointer-events: none;
+      background: rgba(30, 36, 48, 0.9);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 6px;
+      max-width: 220px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transform: translate(10px, -120%);
+      display: none;
+    }
+
+    /* Стилізація спливного вікна (Popup) */
+    .maplibregl-popup {
+      max-width: 260px !important;
+      z-index: 20;
+    }
+
+    .maplibregl-popup-content {
+      padding: 12px 14px;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(30, 36, 48, 0.16);
+      border: 1px solid #e2e0d8;
+      font-family: inherit;
+    }
+
+    .popup-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      margin-bottom: 6px;
+      padding-right: 14px;
+    }
+
+    .popup-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      margin-top: 3px;
+    }
+
+    .popup-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #1e2430;
+      line-height: 1.3;
+    }
+
+    .popup-desc {
+      font-size: 12px;
+      color: #4b5563;
+      line-height: 1.45;
+    }
+
+    .maplibregl-ctrl-attrib {
+      font-size: 9px !important;
+      opacity: 0.75;
+    }
   </style>
 </head>
 <body>
-  <div class="controls">
-    <button class="pill active" id="toggle-rivers" type="button">Дніпро і Псел</button>
-    <button class="pill" id="show-all" type="button">Усі об’єкти</button>
-  </div>
-  <div class="epoch-badge" id="epoch-badge">Епоха: усі шари (до 1960-х)</div>
   <div id="map"></div>
 
+  <div class="epoch-status-pill">
+    <div class="epoch-status-title" id="epochTitle">Завантаження карти...</div>
+    <div class="epoch-status-count" id="epochCount">Підключення шарів</div>
+  </div>
+
+  <button type="button" class="center-btn" id="centerBtn" title="Повернути карту до об'єктів епохи">
+    ⌖ Показати об’єкти
+  </button>
+
+  <div class="hover-tooltip" id="hoverTooltip"></div>
+
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
   <script>
-    const FILES = {
-      polygons: 'polygons_to_1960.geojson',
-      lines: 'lines_to_1960.geojson',
-      points: 'points_to_1960.geojson',
-      dnipro: 'dnipro_axis.geojson',
-      psel: 'psel_axis.geojson'
+    // =========================================================================
+    // 1. ДОВІДНИК ЕПОХ (зв'язок назв із Google Таблиці та epoch_id у GeoJSON)
+    // =========================================================================
+    const EPOCH_DEFS = [
+      { id: "stone-age", label: "~40–10 тис. р. до н.е. — Кам’яний вік", short: "Кам’яний вік" },
+      { id: "eneolithic", label: "IV–III тис. до н.е. — Енеоліт", short: "Енеоліт" },
+      { id: "bronze-age", label: "III–II тис. до н.е. — Бронзовий вік", short: "Бронзовий вік" },
+      { id: "scythian-era", label: "X–IV ст. до н.е. — Скіфська доба", short: "Скіфська доба" },
+      { id: "sarmatians", label: "III ст. до н.е. – III ст. н.е. — Сармати й античні зв'язки", short: "Сармати й античні зв'язки" },
+      { id: "roman-period", label: "II–IV ст. н.е. — Римський час", short: "Римський час" },
+      { id: "migration-period", label: "IV–VIII ст. н.е. — Переселення народів", short: "Переселення народів" },
+      { id: "rus-steppe", label: "IX–XIII ст. — Русь і Степ", short: "Русь і Степ" },
+      { id: "horde-wild-field", label: "XIII–XVI ст. — Орда і Дике Поле", short: "Орда і Дике Поле" },
+      { id: "early-cossacks", label: "XVI — перша половина XVII ст. — Раннє козацтво та порубіжжя", short: "Раннє козацтво та порубіжжя" },
+      { id: "cossack-era", label: "Друга половина XVII ст. — Козацька доба", short: "Козацька доба" },
+      { id: "khmelnytsky-ruina-1709", label: "Середина XVII — 1710 р. — Хмельниччина, Руїна та вогонь 1709-го", short: "Хмельниччина, Руїна та вогонь 1709-го" },
+      { id: "end-of-hetmanate", label: "1710–1783 роки — Кінець Гетьманщини", short: "Кінець Гетьманщини" },
+      { id: "imperial-era", label: "1783 — кінець XIX ст. — Імперська доба", short: "Імперська доба" },
+      { id: "revolution-1917-1920", label: "Початок XX ст. — Революція 1917–1920 рр.", short: "Революція 1917–1920 рр." },
+      { id: "collectivization-holodomor", label: "1920–1930-ті роки — Колективізація й Голодомор", short: "Колективізація й Голодомор" },
+      { id: "ww2-1939-1945", label: "1939–1945 — Друга світова війна", short: "Друга світова війна" },
+      { id: "1960s", label: "1960-ті роки — Заснування міста", short: "Заснування міста" },
+      { id: "1970s", label: "1970-ті роки — Становлення міста", short: "Становлення міста" },
+      { id: "1980s", label: "1980-ті роки — Розбудова міста", short: "Розбудова міста" },
+      { id: "1990s", label: "1990-ті роки — Доба Незалежності", short: "Доба Незалежності" },
+      { id: "2000s", label: "2000-ні роки — Сучасний розвиток", short: "Сучасний розвиток" }
+    ];
+
+    // Центр Горішніх Плавнів та Нижнього Припсілля за замовчуванням
+    const DEFAULT_CENTER = [33.65, 49.01];
+    const DEFAULT_ZOOM = 9.5;
+    const POST_1960_IDS = new Set(["1960s", "1970s", "1980s", "1990s", "2000s"]);
+
+    const EMPTY_FC = { type: "FeatureCollection", features: [] };
+
+    const rawData = {
+      dnipro: EMPTY_FC,
+      psel: EMPTY_FC,
+      polygons: EMPTY_FC,
+      lines: EMPTY_FC,
+      points: EMPTY_FC
     };
 
-    const map = new maplibregl.Map({
-      container: 'map',
-      style: {
-        version: 8,
-        sources: {
-          'esri-gray-base': {
-            type: 'raster',
-            tiles: [
-              'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}'
-            ],
-            tileSize: 256,
-            attribution: '&copy; Esri'
-          }
-        },
-        layers: [
-          {
-            id: 'esri-gray-base-layer',
-            type: 'raster',
-            source: 'esri-gray-base',
-            minzoom: 0,
-            maxzoom: 19
-          }
-        ]
-      },
-      center: [33.65, 49.01],
-      zoom: 10
-    });
+    let mapReady = false;
+    let dataReady = false;
+    let pendingEpochInput = EPOCH_DEFS[0].id;
+    let activeEpoch = EPOCH_DEFS[0];
+    let currentFilteredFeatures = [];
+    let activePopup = null;
 
-    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+    const epochTitleEl = document.getElementById("epochTitle");
+    const epochCountEl = document.getElementById("epochCount");
+    const centerBtn = document.getElementById("centerBtn");
+    const hoverTooltip = document.getElementById("hoverTooltip");
 
-    const EPOCH_LAYER_IDS = ['epoch-polygons-fill', 'epoch-polygons-outline', 'epoch-lines', 'epoch-points'];
-    const RIVER_LAYER_IDS = ['axis-dnipro', 'axis-psel'];
-    let currentEpoch = 'ALL';
+    // =========================================================================
+    // 2. ДОПОМІЖНІ ФУНКЦІЇ
+    // =========================================================================
+    function normalizeText(str) {
+      return String(str || "")
+        .toLowerCase()
+        .replace(/[’'`ʼ]/g, "'")
+        .replace(/[–—−]/g, "-")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
 
-    async function safeFetchJson(url) {
-      try {
-        const res = await fetch(url);
-        if (!res.ok) return null;
-        return await res.json();
-      } catch (_) {
-        return null;
+    function resolveEpoch(input) {
+      if (!input) return EPOCH_DEFS[0];
+      const normInput = normalizeText(input);
+
+      // 1) Точний пошук по id (напр. "eneolithic")
+      let found = EPOCH_DEFS.find((e) => normalizeText(e.id) === normInput);
+      if (found) return found;
+
+      // 2) Пошук по повному рядку "Період — Епоха"
+      found = EPOCH_DEFS.find((e) => normalizeText(e.label) === normInput);
+      if (found) return found;
+
+      // 3) Пошук по назві епохи після тире (напр. "Енеоліт" або "Кам'яний вік")
+      const parts = normInput.split(/\s*-\s*/);
+      const lastPart = parts[parts.length - 1];
+      found = EPOCH_DEFS.find(
+        (e) =>
+          normalizeText(e.short) === normInput ||
+          normalizeText(e.short) === lastPart ||
+          normInput.endsWith(normalizeText(e.short))
+      );
+      if (found) return found;
+
+      // Якщо передано невідомий рядок — використовуємо його як id напряму
+      return { id: String(input).trim(), label: String(input), short: String(input) };
+    }
+
+    function escapeHTML(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function formatObjectsCount(n) {
+      if (n === 0) return "Немає позначок на карті для цієї епохи";
+      const mod10 = n % 10;
+      const mod100 = n % 100;
+      let word = "об’єктів";
+      if (mod10 === 1 && mod100 !== 11) word = "об’єкт";
+      else if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) word = "об’єкти";
+      return `Показано: ${n} ${word}`;
+    }
+
+    function featureMatchesEpoch(feature, targetId) {
+      const rawEpoch = feature?.properties?.epoch_id;
+      if (!rawEpoch) return false;
+      // Підтримка як одного epoch_id, так і кількох через кому
+      const tokens = String(rawEpoch)
+        .split(/[,;]/)
+        .map((t) => normalizeText(t))
+        .filter(Boolean);
+      const targetNorm = normalizeText(targetId);
+      const targetShortNorm = normalizeText(activeEpoch.short);
+      return tokens.includes(targetNorm) || tokens.includes(targetShortNorm);
+    }
+
+    function filterFC(fc, targetId) {
+      const features = (fc?.features || []).filter((f) => featureMatchesEpoch(f, targetId));
+      return { type: "FeatureCollection", features };
+    }
+
+    function extendBounds(bounds, coords) {
+      if (!Array.isArray(coords) || coords.length === 0) return;
+      if (typeof coords[0] === "number" && typeof coords[1] === "number") {
+        bounds.extend([coords[0], coords[1]]);
+      } else {
+        for (const item of coords) {
+          extendBounds(bounds, item);
+        }
       }
     }
 
-    map.on('load', async () => {
-      const [polyData, lineData, pointData, dniproData, pselData] = await Promise.all([
-        safeFetchJson(FILES.polygons),
-        safeFetchJson(FILES.lines),
-        safeFetchJson(FILES.points),
-        safeFetchJson(FILES.dnipro),
-        safeFetchJson(FILES.psel)
-      ]);
+    function fitMapToFeatures(features) {
+      if (!mapReady) return;
 
-      if (dniproData) {
-        map.addSource('src-dnipro', { type: 'geojson', data: dniproData });
-        map.addLayer({
-          id: 'axis-dnipro',
-          type: 'line',
-          source: 'src-dnipro',
-          paint: {
-            'line-color': '#6b8cae',
-            'line-width': 2.2,
-            'line-dasharray': [4, 2],
-            'line-opacity': 0.75
-          }
-        });
-      }
-
-      if (pselData) {
-        map.addSource('src-psel', { type: 'geojson', data: pselData });
-        map.addLayer({
-          id: 'axis-psel',
-          type: 'line',
-          source: 'src-psel',
-          paint: {
-            'line-color': '#7da0b8',
-            'line-width': 1.8,
-            'line-dasharray': [3, 2],
-            'line-opacity': 0.75
-          }
-        });
-      }
-
-      if (polyData) {
-        map.addSource('src-polygons', { type: 'geojson', data: polyData });
-        map.addLayer({
-          id: 'epoch-polygons-fill',
-          type: 'fill',
-          source: 'src-polygons',
-          paint: {
-            'fill-color': ['coalesce', ['get', 'color'], '#3e5ab6'],
-            'fill-opacity': 0.18
-          }
-        });
-        map.addLayer({
-          id: 'epoch-polygons-outline',
-          type: 'line',
-          source: 'src-polygons',
-          paint: {
-            'line-color': ['coalesce', ['get', 'color'], '#3e5ab6'],
-            'line-width': 1.6,
-            'line-opacity': 0.75
-          }
-        });
-      }
-
-      if (lineData) {
-        map.addSource('src-lines', { type: 'geojson', data: lineData });
-        map.addLayer({
-          id: 'epoch-lines',
-          type: 'line',
-          source: 'src-lines',
-          paint: {
-            'line-color': ['coalesce', ['get', 'color'], '#226f5c'],
-            'line-width': 2.5,
-            'line-opacity': 0.88
-          }
-        });
-      }
-
-      if (pointData) {
-        map.addSource('src-points', { type: 'geojson', data: pointData });
-        map.addLayer({
-          id: 'epoch-points',
-          type: 'circle',
-          source: 'src-points',
-          paint: {
-            'circle-radius': 6,
-            'circle-color': ['coalesce', ['get', 'color'], '#b45309'],
-            'circle-stroke-width': 2,
-            'circle-stroke-color': '#ffffff'
-          }
-        });
-      }
-
-      ['epoch-points', 'epoch-lines', 'epoch-polygons-fill'].forEach(layerId => {
-        if (!map.getLayer(layerId)) return;
-
-        map.on('click', layerId, (e) => {
-          const props = e.features?.[0]?.properties || {};
-          const title = props.title || 'Без назви';
-          const epoch = props.epoch_id || '—';
-          const descText = props.descriptio || props.description || '';
-          const descHtml = descText ? `<p style="margin-top:5px;font-size:12px;color:#333;">${descText}</p>` : '';
-
-          new maplibregl.Popup({ maxWidth: '260px' })
-            .setLngLat(e.lngLat)
-            .setHTML(`
-              <div style="font-size:13px;line-height:1.4;">
-                <strong>${title}</strong>
-                <div style="font-size:11px;color:#5a6475;margin-top:2px;">${epoch}</div>
-                ${descHtml}
-              </div>
-            `)
-            .addTo(map);
-        });
-
-        map.on('mouseenter', layerId, () => { map.getCanvas().style.cursor = 'pointer'; });
-        map.on('mouseleave', layerId, () => { map.getCanvas().style.cursor = ''; });
-      });
-
-      applyEpochFilter(currentEpoch);
-    });
-
-    function applyEpochFilter(epochValue) {
-      currentEpoch = epochValue || 'ALL';
-      const badge = document.getElementById('epoch-badge');
-      const allBtn = document.getElementById('show-all');
-
-      if (currentEpoch === 'ALL') {
-        badge.textContent = 'Епоха: усі шари (до 1960-х)';
-        allBtn.classList.add('active');
-        EPOCH_LAYER_IDS.forEach(id => {
-          if (map.getLayer(id)) map.setFilter(id, null);
-        });
+      if (!features || features.length === 0) {
+        map.flyTo({ center: DEFAULT_CENTER, zoom: DEFAULT_ZOOM, duration: 650 });
         return;
       }
 
-      badge.textContent = `Епоха: ${currentEpoch}`;
-      allBtn.classList.remove('active');
+      if (features.length === 1 && features[0]?.geometry?.type === "Point") {
+        const coords = features[0].geometry.coordinates;
+        if (Array.isArray(coords) && coords.length >= 2) {
+          map.flyTo({ center: [coords[0], coords[1]], zoom: 10.5, duration: 650 });
+          return;
+        }
+      }
 
-      const expr = [
-        'any',
-        ['==', ['to-string', ['get', 'epoch_id']], currentEpoch],
-        ['>=', ['index-of', currentEpoch, ['to-string', ['get', 'epoch_id']]], 0]
-      ];
+      const bounds = new maplibregl.LngLatBounds();
+      for (const f of features) {
+        if (f?.geometry?.coordinates) {
+          extendBounds(bounds, f.geometry.coordinates);
+        }
+      }
 
-      EPOCH_LAYER_IDS.forEach(id => {
-        if (map.getLayer(id)) map.setFilter(id, expr);
-      });
+      if (!bounds.isEmpty()) {
+        map.fitBounds(bounds, { padding: 40, maxZoom: 11.8, duration: 700 });
+      }
     }
 
-    document.getElementById('show-all').addEventListener('click', () => applyEpochFilter('ALL'));
-
-    let riversVisible = true;
-    document.getElementById('toggle-rivers').addEventListener('click', (e) => {
-      riversVisible = !riversVisible;
-      e.target.classList.toggle('active', riversVisible);
-      RIVER_LAYER_IDS.forEach(id => {
-        if (map.getLayer(id)) {
-          map.setLayoutProperty(id, 'visibility', riversVisible ? 'visible' : 'none');
-        }
-      });
+    // =========================================================================
+    // 3. ІНІЦІАЛІЗАЦІЯ КАРТИ MAPLIBRE
+    // =========================================================================
+    const map = new maplibregl.Map({
+      container: "map",
+      style: "https://basemaps.cartocdn.com/gl/positron-gl-style/style.json",
+      center: DEFAULT_CENTER,
+      zoom: DEFAULT_ZOOM,
+      attributionControl: true
     });
 
-    // Отримання активної епохи з основного index.html
-    window.addEventListener('message', (event) => {
-      const msg = event.data;
-      if (!msg || typeof msg !== 'object') return;
-      if (msg.type === 'SET_EPOCH') {
-        applyEpochFilter(msg.epochId || 'ALL');
+    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
+
+    // Автоматична адаптація при розгортанні/згортанні вікна карти
+    if (window.ResizeObserver) {
+      new ResizeObserver(() => map.resize()).observe(document.getElementById("map"));
+    }
+
+    async function loadGeoJSON(path) {
+      try {
+        const res = await fetch(`${path}?t=${Date.now()}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return await res.json();
+      } catch (err) {
+        console.warn(`Не вдалося завантажити ${path}:`, err);
+        return EMPTY_FC;
+      }
+    }
+
+    // Вираз кольору з властивості color (з безпечним резервним кольором)
+    function colorExpr(fallbackHex) {
+      return [
+        "case",
+        ["all", ["has", "color"], ["!=", ["get", "color"], ""]],
+        ["get", "color"],
+        fallbackHex
+      ];
+    }
+
+    function applyEpoch(input) {
+      activeEpoch = resolveEpoch(input);
+      pendingEpochInput = input;
+
+      epochTitleEl.textContent = activeEpoch.short;
+
+      if (!mapReady || !dataReady) return;
+
+      if (activePopup) {
+        activePopup.remove();
+        activePopup = null;
+      }
+
+      const polyFiltered = filterFC(rawData.polygons, activeEpoch.id);
+      const lineFiltered = filterFC(rawData.lines, activeEpoch.id);
+      const pointFiltered = filterFC(rawData.points, activeEpoch.id);
+
+      map.getSource("epoch-polygons").setData(polyFiltered);
+      map.getSource("epoch-lines").setData(lineFiltered);
+      map.getSource("epoch-points").setData(pointFiltered);
+
+      // Для епох після 1960-х (коли з'явилось водосховище) робимо старі русла трохи прозорішими
+      const riverOpacity = POST_1960_IDS.has(activeEpoch.id) ? 0.35 : 0.72;
+      if (map.getLayer("dnipro-axis-line")) {
+        map.setPaintProperty("dnipro-axis-line", "line-opacity", riverOpacity);
+      }
+      if (map.getLayer("psel-axis-line")) {
+        map.setPaintProperty("psel-axis-line", "line-opacity", riverOpacity);
+      }
+
+      currentFilteredFeatures = [
+        ...polyFiltered.features,
+        ...lineFiltered.features,
+        ...pointFiltered.features
+      ];
+
+      epochCountEl.textContent = formatObjectsCount(currentFilteredFeatures.length);
+      fitMapToFeatures(currentFilteredFeatures);
+    }
+
+    map.on("load", async () => {
+      mapReady = true;
+
+      // 1) Джерела для вісей річок
+      map.addSource("dnipro-axis", { type: "geojson", data: EMPTY_FC });
+      map.addSource("psel-axis", { type: "geojson", data: EMPTY_FC });
+
+      // 2) Джерела для епохальних шарів
+      map.addSource("epoch-polygons", { type: "geojson", data: EMPTY_FC });
+      map.addSource("epoch-lines", { type: "geojson", data: EMPTY_FC });
+      map.addSource("epoch-points", { type: "geojson", data: EMPTY_FC });
+
+      // Вісі річок (нижній контекстний шар)
+      map.addLayer({
+        id: "dnipro-axis-line",
+        type: "line",
+        source: "dnipro-axis",
+        layout: { "line-cap": "round", "line-join": "round" },
+        paint: {
+          "line-color": "#4f8ec9",
+          "line-width": ["interpolate", ["linear"], ["zoom"], 6, 1.5, 11, 3.8],
+          "line-opacity": 0.72
+        }
+      });
+
+      map.addLayer({
+        id: "psel-axis-line",
+        type: "line",
+        source: "psel-axis",
+        layout: { "line-cap": "round", "line-join": "round" },
+        paint: {
+          "line-color": "#3c80bf",
+          "line-width": ["interpolate", ["linear"], ["zoom"], 6, 1.2, 11, 2.8],
+          "line-opacity": 0.75
+        }
+      });
+
+      // Полігони епохи
+      map.addLayer({
+        id: "polygons-fill",
+        type: "fill",
+        source: "epoch-polygons",
+        paint: {
+          "fill-color": colorExpr("#3e5ab6"),
+          "fill-opacity": 0.25
+        }
+      });
+
+      map.addLayer({
+        id: "polygons-outline",
+        type: "line",
+        source: "epoch-polygons",
+        paint: {
+          "line-color": colorExpr("#3e5ab6"),
+          "line-width": 2,
+          "line-opacity": 0.85
+        }
+      });
+
+      // Лінії епохи (біла обводка + кольорова лінія)
+      map.addLayer({
+        id: "lines-casing",
+        type: "line",
+        source: "epoch-lines",
+        layout: { "line-cap": "round", "line-join": "round" },
+        paint: {
+          "line-color": "#ffffff",
+          "line-width": 4.2,
+          "line-opacity": 0.75
+        }
+      });
+
+      map.addLayer({
+        id: "lines-layer",
+        type: "line",
+        source: "epoch-lines",
+        layout: { "line-cap": "round", "line-join": "round" },
+        paint: {
+          "line-color": colorExpr("#b45309"),
+          "line-width": 2.5
+        }
+      });
+
+      // Точки епохи
+      map.addLayer({
+        id: "points-layer",
+        type: "circle",
+        source: "epoch-points",
+        paint: {
+          "circle-radius": ["interpolate", ["linear"], ["zoom"], 6, 5, 11, 7.5],
+          "circle-color": colorExpr("#a85d3b"),
+          "circle-stroke-color": "#ffffff",
+          "circle-stroke-width": 2
+        }
+      });
+
+      // Завантаження всіх 5 GeoJSON файлів паралельно
+      const [dnipro, psel, polygons, lines, points] = await Promise.all([
+        loadGeoJSON("./dnipro_axis.geojson"),
+        loadGeoJSON("./psel_axis.geojson"),
+        loadGeoJSON("./polygons_to_1960.geojson"),
+        loadGeoJSON("./lines_to_1960.geojson"),
+        loadGeoJSON("./points_to_1960.geojson")
+      ]);
+
+      rawData.dnipro = dnipro;
+      rawData.psel = psel;
+      rawData.polygons = polygons;
+      rawData.lines = lines;
+      rawData.points = points;
+
+      map.getSource("dnipro-axis").setData(rawData.dnipro);
+      map.getSource("psel-axis").setData(rawData.psel);
+
+      dataReady = true;
+      applyEpoch(pendingEpochInput);
+    });
+
+    // =========================================================================
+    // 4. ІНТЕРАКТИВНІСТЬ: ПІДКАЗКА ПРИ НАВЕДЕННІ ТА POPUP ПРИ КЛІКУ
+    // =========================================================================
+    const INTERACTIVE_LAYERS = ["points-layer", "lines-layer", "polygons-fill"];
+
+    map.on("mousemove", (e) => {
+      if (!mapReady) return;
+      const features = map.queryRenderedFeatures(e.point, { layers: INTERACTIVE_LAYERS });
+      if (features.length > 0 && features[0].properties?.title) {
+        map.getCanvas().style.cursor = "pointer";
+        hoverTooltip.textContent = features[0].properties.title;
+        hoverTooltip.style.left = `${e.point.x}px`;
+        hoverTooltip.style.top = `${e.point.y}px`;
+        hoverTooltip.style.display = "block";
+      } else {
+        map.getCanvas().style.cursor = "";
+        hoverTooltip.style.display = "none";
+      }
+    });
+
+    map.on("mouseleave", () => {
+      hoverTooltip.style.display = "none";
+    });
+
+    map.on("click", (e) => {
+      if (!mapReady) return;
+      const features = map.queryRenderedFeatures(e.point, { layers: INTERACTIVE_LAYERS });
+      if (!features.length) return;
+
+      const props = features[0].properties || {};
+      const title = props.title || "Історичний об’єкт";
+      const desc = props.descriptio || props.description || "";
+      const color = props.color || "#3e5ab6";
+
+      if (activePopup) activePopup.remove();
+
+      activePopup = new maplibregl.Popup({ offset: 10, closeButton: true })
+        .setLngLat(e.lngLat)
+        .setHTML(`
+          <div class="popup-header">
+            <span class="popup-dot" style="background-color: ${escapeHTML(color)};"></span>
+            <div class="popup-title">${escapeHTML(title)}</div>
+          </div>
+          ${desc ? `<div class="popup-desc">${escapeHTML(desc)}</div>` : ""}
+        `)
+        .addTo(map);
+    });
+
+    centerBtn.addEventListener("click", () => {
+      fitMapToFeatures(currentFilteredFeatures);
+    });
+
+    // =========================================================================
+    // 5. ПРИЙОМ ПОВІДОМЛЕНЬ ВІД ОСНОВНОГО САЙТУ (index.html)
+    // =========================================================================
+    window.addEventListener("message", (event) => {
+      const data = event.data;
+      if (data && data.type === "SET_EPOCH" && data.epochId) {
+        applyEpoch(data.epochId);
       }
     });
   </script>
