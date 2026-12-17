@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Тест карти епох — MapLibre GL JS</title>
+  <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f8f7f4; color: #1e2430; }
+    .topbar {
+      height: 56px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      background: #ffffff;
+      border-bottom: 1px solid #e2e0d8;
+    }
+    .topbar span { font-size: 13px; font-weight: 600; color: #5a6475; margin-right: 4px; white-space: nowrap; }
+    .btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid #d5d2c8;
+      background: #f8f7f4;
+      color: #1e2430;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn:hover { border-color: #3e5ab6; color: #3e5ab6; }
+    .btn.active { background: #3e5ab6; border-color: #3e5ab6; color: #ffffff; }
+    #map { position: absolute; top: 56px; bottom: 0; width: 100%; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <span>Епоха (epoch_id):</span>
+    <button class="btn active" data-epoch="ALL">Усі</button>
+    <button class="btn" data-epoch="stone-age">stone-age</button>
+    <button class="btn" data-epoch="eneolithic">eneolithic</button>
+    <button class="btn" data-epoch="bronze-age">bronze-age</button>
+    <button class="btn" data-epoch="scythian-era">scythian-era</button>
+  </div>
+
+  <div id="map"></div>
+
+  <script>
+    const GEOJSON_PATHS = {
+      polygons: 'polygons_to_1960.geojson',
+      lines: 'lines_to_1960.geojson',
+      points: 'points_to_1960.geojson'
+    };
+
+    const map = new maplibregl.Map({
+      container: 'map',
+      style: {
+        version: 8,
+        sources: {
+          'carto-light': {
+            type: 'raster',
+            tiles: [
+              'https://a.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
+              'https://b.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
+              'https://c.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png'
+            ],
+            tileSize: 256,
+            attribution: '&copy; OpenStreetMap &copy; CARTO'
+          }
+        },
+        layers: [
+          {
+            id: 'carto-light-layer',
+            type: 'raster',
+            source: 'carto-light',
+            minzoom: 0,
+            maxzoom: 19
+          }
+        ]
+      },
+      center: [33.65, 49.01], // Горішні Плавні / гирло Псла
+      zoom: 10
+    });
+
+    map.addControl(new maplibregl.NavigationControl(), 'top-right');
+
+    const LAYER_IDS = ['epoch-polygons-fill', 'epoch-polygons-outline', 'epoch-lines', 'epoch-points'];
+
+    map.on('load', async () => {
+      try {
+        const [polyData, lineData, pointData] = await Promise.all([
+          fetch(GEOJSON_PATHS.polygons).then(r => {
+            if (!r.ok) throw new Error(`HTTP ${r.status} для ${GEOJSON_PATHS.polygons}`);
+            return r.json();
+          }),
+          fetch(GEOJSON_PATHS.lines).then(r => {
+            if (!r.ok) throw new Error(`HTTP ${r.status} для ${GEOJSON_PATHS.lines}`);
+            return r.json();
+          }),
+          fetch(GEOJSON_PATHS.points).then(r => {
+            if (!r.ok) throw new Error(`HTTP ${r.status} для ${GEOJSON_PATHS.points}`);
+            return r.json();
+          })
+        ]);
+
+        map.addSource('src-polygons', { type: 'geojson', data: polyData });
+        map.addSource('src-lines', { type: 'geojson', data: lineData });
+        map.addSource('src-points', { type: 'geojson', data: pointData });
+
+        map.addLayer({
+          id: 'epoch-polygons-fill',
+          type: 'fill',
+          source: 'src-polygons',
+          paint: {
+            'fill-color': '#3e5ab6',
+            'fill-opacity': 0.16
+          }
+        });
+
+        map.addLayer({
+          id: 'epoch-polygons-outline',
+          type: 'line',
+          source: 'src-polygons',
+          paint: {
+            'line-color': '#3e5ab6',
+            'line-width': 1.5,
+            'line-opacity': 0.65
+          }
+        });
+
+        map.addLayer({
+          id: 'epoch-lines',
+          type: 'line',
+          source: 'src-lines',
+          paint: {
+            'line-color': '#226f5c',
+            'line-width': 2.5,
+            'line-opacity': 0.85
+          }
+        });
+
+        map.addLayer({
+          id: 'epoch-points',
+          type: 'circle',
+          source: 'src-points',
+          paint: {
+            'circle-radius': 6,
+            'circle-color': '#b45309',
+            'circle-stroke-width': 2,
+            'circle-stroke-color': '#ffffff'
+          }
+        });
+
+        ['epoch-points', 'epoch-lines', 'epoch-polygons-fill'].forEach(layerId => {
+          map.on('click', layerId, (e) => {
+            const props = e.features?.[0]?.properties || {};
+            const title = props.title || 'Без назви';
+            const epoch = props.epoch_id || '—';
+            const desc = props.description ? `<p style="margin-top:4px;font-size:12px;">${props.description}</p>` : '';
+            new maplibregl.Popup()
+              .setLngLat(e.lngLat)
+              .setHTML(`
+                <div style="font-size:13px;line-height:1.4;">
+                  <strong>${title}</strong>
+                  <div style="font-size:11px;color:#5a6475;margin-top:2px;">epoch_id: <code>${epoch}</code></div>
+                  ${desc}
+                </div>
+              `)
+              .addTo(map);
+          });
+
+          map.on('mouseenter', layerId, () => { map.getCanvas().style.cursor = 'pointer'; });
+          map.on('mouseleave', layerId, () => { map.getCanvas().style.cursor = ''; });
+        });
+
+      } catch (err) {
+        console.error('Помилка завантаження GeoJSON:', err);
+        alert('Не вдалося завантажити GeoJSON. Перевірте консоль (F12) та наявність файлів у корені репозиторію.');
+      }
+    });
+
+    document.querySelectorAll('.btn[data-epoch]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.btn[data-epoch]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        const epochId = btn.dataset.epoch;
+        const filterExpr = epochId === 'ALL'
+          ? null
+          : [
+              'any',
+              ['==', ['get', 'epoch_id'], epochId],
+              ['>=', ['index-of', epochId, ['to-string', ['get', 'epoch_id']]], 0]
+            ];
+
+        LAYER_IDS.forEach(id => {
+          if (map.getLayer(id)) {
+            map.setFilter(id, filterExpr);
+          }
+        });
+      });
+    });
+  </script>
+</body>
+</html>
