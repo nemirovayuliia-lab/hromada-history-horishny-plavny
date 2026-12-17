@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Карта епохи — Горішні Плавні та Нижнє Припсілля</title>
+  <title>Карта епох — Горішні Плавні та Нижнє Припсілля</title>
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
   <style>
     * {
@@ -20,36 +20,81 @@
       background-color: #f4f2ec;
     }
 
-    /* Інформаційна плашка активної епохи */
-    .epoch-status-pill {
+    /* Панель керування епохами поверх карти */
+    .epoch-control-card {
       position: absolute;
       top: 10px;
       left: 10px;
       z-index: 10;
-      max-width: calc(100% - 62px);
-      background: rgba(255, 255, 255, 0.94);
+      width: min(320px, calc(100% - 56px));
+      background: rgba(255, 255, 255, 0.95);
       backdrop-filter: blur(6px);
-      border: 1px solid #e2e0d8;
+      border: 1px solid #d9d6cc;
       border-radius: 10px;
-      padding: 6px 10px;
-      box-shadow: 0 2px 8px rgba(30, 36, 48, 0.08);
-      pointer-events: none;
+      padding: 6px 8px;
+      box-shadow: 0 2px 10px rgba(30, 36, 48, 0.1);
     }
 
-    .epoch-status-title {
+    .epoch-switcher-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .epoch-nav-btn {
+      flex-shrink: 0;
+      width: 24px;
+      height: 26px;
+      border: 1px solid #d9d6cc;
+      border-radius: 6px;
+      background: #f8f7f4;
+      color: #1e2430;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+
+    .epoch-nav-btn:hover:not(:disabled) {
+      border-color: #3e5ab6;
+      color: #3e5ab6;
+      background: #eef2fc;
+    }
+
+    .epoch-nav-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    .epoch-select {
+      flex: 1;
+      min-width: 0;
+      height: 26px;
+      padding: 0 6px;
+      border: 1px solid #d9d6cc;
+      border-radius: 6px;
+      background: #ffffff;
+      color: #1e2430;
       font-size: 12px;
       font-weight: 700;
-      color: #1e2430;
-      line-height: 1.25;
-      white-space: nowrap;
-      overflow: hidden;
+      font-family: inherit;
+      cursor: pointer;
       text-overflow: ellipsis;
+    }
+
+    .epoch-select:focus {
+      outline: 2px solid rgba(62, 90, 182, 0.25);
+      border-color: #3e5ab6;
     }
 
     .epoch-status-count {
       font-size: 11px;
       color: #5a6475;
-      margin-top: 2px;
+      margin-top: 4px;
+      padding-left: 2px;
     }
 
     /* Кнопка повернення фокусу на об'єкти епохи */
@@ -89,7 +134,7 @@
       font-weight: 600;
       padding: 4px 8px;
       border-radius: 6px;
-      max-width: 220px;
+      max-width: 240px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -149,9 +194,13 @@
 <body>
   <div id="map"></div>
 
-  <div class="epoch-status-pill">
-    <div class="epoch-status-title" id="epochTitle">Завантаження карти...</div>
-    <div class="epoch-status-count" id="epochCount">Підключення шарів</div>
+  <div class="epoch-control-card">
+    <div class="epoch-switcher-row">
+      <button type="button" class="epoch-nav-btn" id="prevEpochBtn" title="Попередня епоха">◀</button>
+      <select id="epochSelect" class="epoch-select" aria-label="Вибір епохи на карті"></select>
+      <button type="button" class="epoch-nav-btn" id="nextEpochBtn" title="Наступна епоха">▶</button>
+    </div>
+    <div class="epoch-status-count" id="epochCount">Завантаження шарів...</div>
   </div>
 
   <button type="button" class="center-btn" id="centerBtn" title="Повернути карту до об'єктів епохи">
@@ -163,7 +212,7 @@
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
   <script>
     // =========================================================================
-    // 1. ДОВІДНИК ЕПОХ (зв'язок назв із Google Таблиці та epoch_id у GeoJSON)
+    // 1. ДОВІДНИК ЕПОХ
     // =========================================================================
     const EPOCH_DEFS = [
       { id: "stone-age", label: "~40–10 тис. р. до н.е. — Кам’яний вік", short: "Кам’яний вік" },
@@ -190,11 +239,9 @@
       { id: "2000s", label: "2000-ні роки — Сучасний розвиток", short: "Сучасний розвиток" }
     ];
 
-    // Центр Горішніх Плавнів та Нижнього Припсілля за замовчуванням
     const DEFAULT_CENTER = [33.65, 49.01];
     const DEFAULT_ZOOM = 9.5;
     const POST_1960_IDS = new Set(["1960s", "1970s", "1980s", "1990s", "2000s"]);
-
     const EMPTY_FC = { type: "FeatureCollection", features: [] };
 
     const rawData = {
@@ -212,10 +259,20 @@
     let currentFilteredFeatures = [];
     let activePopup = null;
 
-    const epochTitleEl = document.getElementById("epochTitle");
+    const epochSelect = document.getElementById("epochSelect");
+    const prevEpochBtn = document.getElementById("prevEpochBtn");
+    const nextEpochBtn = document.getElementById("nextEpochBtn");
     const epochCountEl = document.getElementById("epochCount");
     const centerBtn = document.getElementById("centerBtn");
     const hoverTooltip = document.getElementById("hoverTooltip");
+
+    // Заповнюємо випадаючий список епох
+    EPOCH_DEFS.forEach((ep) => {
+      const opt = document.createElement("option");
+      opt.value = ep.id;
+      opt.textContent = ep.label;
+      epochSelect.appendChild(opt);
+    });
 
     // =========================================================================
     // 2. ДОПОМІЖНІ ФУНКЦІЇ
@@ -233,15 +290,12 @@
       if (!input) return EPOCH_DEFS[0];
       const normInput = normalizeText(input);
 
-      // 1) Точний пошук по id (напр. "eneolithic")
       let found = EPOCH_DEFS.find((e) => normalizeText(e.id) === normInput);
       if (found) return found;
 
-      // 2) Пошук по повному рядку "Період — Епоха"
       found = EPOCH_DEFS.find((e) => normalizeText(e.label) === normInput);
       if (found) return found;
 
-      // 3) Пошук по назві епохи після тире (напр. "Енеоліт" або "Кам'яний вік")
       const parts = normInput.split(/\s*-\s*/);
       const lastPart = parts[parts.length - 1];
       found = EPOCH_DEFS.find(
@@ -252,7 +306,6 @@
       );
       if (found) return found;
 
-      // Якщо передано невідомий рядок — використовуємо його як id напряму
       return { id: String(input).trim(), label: String(input), short: String(input) };
     }
 
@@ -277,7 +330,6 @@
     function featureMatchesEpoch(feature, targetId) {
       const rawEpoch = feature?.properties?.epoch_id;
       if (!rawEpoch) return false;
-      // Підтримка як одного epoch_id, так і кількох через кому
       const tokens = String(rawEpoch)
         .split(/[,;]/)
         .map((t) => normalizeText(t))
@@ -331,6 +383,15 @@
       }
     }
 
+    function updateNavControls() {
+      const idx = EPOCH_DEFS.findIndex((e) => e.id === activeEpoch.id);
+      if (idx !== -1) {
+        epochSelect.value = activeEpoch.id;
+        prevEpochBtn.disabled = idx <= 0;
+        nextEpochBtn.disabled = idx >= EPOCH_DEFS.length - 1;
+      }
+    }
+
     // =========================================================================
     // 3. ІНІЦІАЛІЗАЦІЯ КАРТИ MAPLIBRE
     // =========================================================================
@@ -344,7 +405,6 @@
 
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
 
-    // Автоматична адаптація при розгортанні/згортанні вікна карти
     if (window.ResizeObserver) {
       new ResizeObserver(() => map.resize()).observe(document.getElementById("map"));
     }
@@ -360,7 +420,6 @@
       }
     }
 
-    // Вираз кольору з властивості color (з безпечним резервним кольором)
     function colorExpr(fallbackHex) {
       return [
         "case",
@@ -373,8 +432,7 @@
     function applyEpoch(input) {
       activeEpoch = resolveEpoch(input);
       pendingEpochInput = input;
-
-      epochTitleEl.textContent = activeEpoch.short;
+      updateNavControls();
 
       if (!mapReady || !dataReady) return;
 
@@ -391,7 +449,6 @@
       map.getSource("epoch-lines").setData(lineFiltered);
       map.getSource("epoch-points").setData(pointFiltered);
 
-      // Для епох після 1960-х (коли з'явилось водосховище) робимо старі русла трохи прозорішими
       const riverOpacity = POST_1960_IDS.has(activeEpoch.id) ? 0.35 : 0.72;
       if (map.getLayer("dnipro-axis-line")) {
         map.setPaintProperty("dnipro-axis-line", "line-opacity", riverOpacity);
@@ -413,16 +470,12 @@
     map.on("load", async () => {
       mapReady = true;
 
-      // 1) Джерела для вісей річок
       map.addSource("dnipro-axis", { type: "geojson", data: EMPTY_FC });
       map.addSource("psel-axis", { type: "geojson", data: EMPTY_FC });
-
-      // 2) Джерела для епохальних шарів
       map.addSource("epoch-polygons", { type: "geojson", data: EMPTY_FC });
       map.addSource("epoch-lines", { type: "geojson", data: EMPTY_FC });
       map.addSource("epoch-points", { type: "geojson", data: EMPTY_FC });
 
-      // Вісі річок (нижній контекстний шар)
       map.addLayer({
         id: "dnipro-axis-line",
         type: "line",
@@ -447,7 +500,6 @@
         }
       });
 
-      // Полігони епохи
       map.addLayer({
         id: "polygons-fill",
         type: "fill",
@@ -469,7 +521,6 @@
         }
       });
 
-      // Лінії епохи (біла обводка + кольорова лінія)
       map.addLayer({
         id: "lines-casing",
         type: "line",
@@ -493,7 +544,6 @@
         }
       });
 
-      // Точки епохи
       map.addLayer({
         id: "points-layer",
         type: "circle",
@@ -506,7 +556,6 @@
         }
       });
 
-      // Завантаження всіх 5 GeoJSON файлів паралельно
       const [dnipro, psel, polygons, lines, points] = await Promise.all([
         loadGeoJSON("./dnipro_axis.geojson"),
         loadGeoJSON("./psel_axis.geojson"),
@@ -526,11 +575,30 @@
 
       dataReady = true;
       applyEpoch(pendingEpochInput);
+
+      // Повідомляємо основну сторінку, що карта готова приймати активну епоху
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: "MAP_READY" }, "*");
+      }
     });
 
     // =========================================================================
-    // 4. ІНТЕРАКТИВНІСТЬ: ПІДКАЗКА ПРИ НАВЕДЕННІ ТА POPUP ПРИ КЛІКУ
+    // 4. РУЧНЕ ПЕРЕМИКАННЯ ЕПОХ НА КАРТІ ТА ІНТЕРАКТИВНІСТЬ
     // =========================================================================
+    epochSelect.addEventListener("change", () => {
+      applyEpoch(epochSelect.value);
+    });
+
+    prevEpochBtn.addEventListener("click", () => {
+      const idx = EPOCH_DEFS.findIndex((e) => e.id === activeEpoch.id);
+      if (idx > 0) applyEpoch(EPOCH_DEFS[idx - 1].id);
+    });
+
+    nextEpochBtn.addEventListener("click", () => {
+      const idx = EPOCH_DEFS.findIndex((e) => e.id === activeEpoch.id);
+      if (idx !== -1 && idx < EPOCH_DEFS.length - 1) applyEpoch(EPOCH_DEFS[idx + 1].id);
+    });
+
     const INTERACTIVE_LAYERS = ["points-layer", "lines-layer", "polygons-fill"];
 
     map.on("mousemove", (e) => {
@@ -580,9 +648,6 @@
       fitMapToFeatures(currentFilteredFeatures);
     });
 
-    // =========================================================================
-    // 5. ПРИЙОМ ПОВІДОМЛЕНЬ ВІД ОСНОВНОГО САЙТУ (index.html)
-    // =========================================================================
     window.addEventListener("message", (event) => {
       const data = event.data;
       if (data && data.type === "SET_EPOCH" && data.epochId) {
