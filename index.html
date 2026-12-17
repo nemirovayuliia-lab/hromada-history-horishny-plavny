@@ -868,7 +868,7 @@
       <span>Карта епохи</span>
       <button type="button" id="expandMapBtn" title="На весь екран">⤢</button>
     </div>
-    <iframe id="epochMapFrame" src="map-panel.html" loading="lazy"></iframe>
+    <iframe id="epochMapFrame" src="map-panel.html?v=3" loading="eager"></iframe>
   </div>
 
   <!-- ЛОГІКА ЗАВАНТАЖЕННЯ ТАБЛИЦІ ТА ІНТЕРАКТИВНОЇ ШКАЛИ -->
@@ -1387,6 +1387,12 @@
         }
       });
     }
+
+    window.addEventListener("message", (event) => {
+      if (event.data && event.data.type === "MAP_READY" && activeEpochs[currentEpochIndex]) {
+        syncMapWithEpoch(activeEpochs[currentEpochIndex]);
+      }
+    });
 
     /* =====================================================================
        ДИСКЛЕЙМЕР ТА ПОСИЛАННЯ НА ТАБЛИЦЮ
