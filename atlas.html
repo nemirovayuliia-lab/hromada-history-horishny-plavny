@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Історичний атлас краю — Горішньоплавнівська громада</title>
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
+  <style>
+    :root {
+      --bg-page: #f8f7f4;
+      --bg-card: #ffffff;
+      --bg-subtle: #f1efe9;
+      --text-main: #1e2430;
+      --text-muted: #5a6475;
+      --border-color: #e2e0d8;
+      --accent-blue: #3e5ab6;
+      --accent-blue-soft: #eef2fc;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      color: var(--text-main);
+      background-color: var(--bg-page);
+    }
+
+    /* ВЕРХНЯ ПАНЕЛЬ */
+    .atlas-header {
+      height: 54px;
+      padding: 0 18px;
+      background-color: var(--bg-card);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: relative;
+      z-index: 30;
+    }
+
+    .atlas-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .atlas-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.12rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .atlas-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: 9999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--accent-blue);
+      color: var(--accent-blue);
+    }
+
+    .btn-primary {
+      background-color: var(--accent-blue);
+      border-color: var(--accent-blue);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background-color: #314896;
+      color: #ffffff;
+    }
+
+    /* ОСНОВНА ОБЛАСТЬ */
+    .atlas-workspace {
+      position: relative;
+      width: 100%;
+      height: calc(100vh - 54px);
+      display: flex;
+    }
+
+    /* БОКОВА ПАНЕЛЬ ШАРІВ */
+    .layers-sidebar {
+      width: 320px;
+      height: 100%;
+      background-color: var(--bg-card);
+      border-right: 1px solid var(--border-color);
+      overflow-y: auto;
+      padding: 14px 16px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      z-index: 20;
+      transition: transform 0.25s ease;
+    }
+
+    .layers-sidebar.collapsed {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      transform: translateX(-100%);
+    }
+
+    .panel-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .panel-section:last-child {
+      border-bottom: none;
+    }
+
+    .section-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-muted);
+    }
+
+    .radio-row, .check-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .radio-row:hover, .check-row:hover {
+      background-color: var(--bg-page);
+    }
+
+    .row-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .row-left input {
+      accent-color: var(--accent-blue);
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .row-label {
+      line-height: 1.3;
+    }
+
+    .check-row.disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .check-row.disabled input {
+      cursor: not-allowed;
+    }
+
+    .status-tag {
+      font-size: 0.68rem;
+      padding: 2px 6px;
+      border-radius: 9999px;
+      background-color: var(--bg-subtle);
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .status-tag.ready {
+      background-color: var(--accent-blue-soft);
+      color: var(--accent-blue);
+      font-weight: 600;
+    }
+
+    /* Повзунок прозорості */
+    .opacity-box {
+      background-color: var(--bg-page);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .opacity-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .opacity-slider {
+      width: 100%;
+      accent-color: var(--accent-blue);
+      cursor: pointer;
+    }
+
+    .epoch-select {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-card);
+      font-family: inherit;
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    /* КАРТА */
+    .map-wrap {
+      flex: 1;
+      position: relative;
+      height: 100%;
+    }
+
+    #map {
+      width: 100%;
+      height: 100%;
+    }
+
+    .toggle-sidebar-fab {
+      display: none;
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      z-index: 15;
+    }
+
+    .maplibregl-popup {
+      max-width: 280px !important;
+    }
+
+    .maplibregl-popup-content {
+      padding: 12px 14px;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(30, 36, 48, 0.18);
+      border: 1px solid var(--border-color);
+    }
+
+    .popup-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: var(--text-main);
+    }
+
+    .popup-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    @media (max-width: 780px) {
+      .layers-sidebar {
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 290px;
+        box-shadow: 4px 0 20px rgba(0, 0, 0, 0.15);
+      }
+      .toggle-sidebar-fab {
+        display: inline-flex;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="atlas-header">
+    <div class="atlas-brand">
+      <button type="button" class="btn" id="sidebarToggleBtn">☰ Шари</button>
+      <h1 class="atlas-title">Історичний атлас — Горішньоплавнівська громада</h1>
+    </div>
+    <div class="atlas-actions">
+      <button type="button" class="btn" id="fitHomeBtn">⌖ До громади</button>
+      <a href="index.html" class="btn btn-primary">← Хроніка краю</a>
+    </div>
+  </header>
+
+  <div class="atlas-workspace">
+    <aside class="layers-sidebar" id="sidebar">
+
+      <!-- 1. БАЗОВА ПІДКЛАДКА -->
+      <div class="panel-section">
+        <div class="section-title">Базова карта</div>
+        <label class="radio-row">
+          <span class="row-left">
+            <input type="radio" name="basemap" value="scheme" />
+            <span class="row-label">Сучасна схема</span>
+          </span>
+        </label>
+        <label class="radio-row">
+          <span class="row-left">
+            <input type="radio" name="basemap" value="satellite" />
+            <span class="row-label">Сучасний супутник</span>
+          </span>
+        </label>
+        <label class="radio-row">
+          <span class="row-left">
+            <input type="radio" name="basemap" value="hybrid" checked />
+            <span class="row-label">Сучасний супутник + назви</span>
+          </span>
+        </label>
+      </div>
+
+      <!-- 2. ПРОЗОРІСТЬ ІСТОРИЧНИХ ЗНІМКІВ І КАРТ -->
+      <div class="panel-section">
+        <div class="opacity-box">
+          <div class="opacity-header">
+            <span>Прозорість старих знімків і карт</span>
+            <span id="opacityValue">100%</span>
+          </div>
+          <input type="range" id="opacitySlider" class="opacity-slider" min="0" max="100" value="100" />
+        </div>
+      </div>
+
+      <!-- 3. СУПУТНИКОВІ ЗНІМКИ (7 ФАЙЛІВ) -->
+      <div class="panel-section" id="satelliteLayersList">
+        <div class="section-title">Супутникові знімки (межі громади)</div>
+      </div>
+
+      <!-- 4. ІСТОРИЧНІ КАРТИ (НА МАЙБУТНЄ) -->
+      <div class="panel-section" id="historicalMapsList">
+        <div class="section-title">Історичні карти (листи)</div>
+      </div>
+
+      <!-- 5. ВЕКТОРНІ ШАРИ ІСТОРІЇ -->
+      <div class="panel-section">
+        <div class="section-title">Об’єкти з хроніки</div>
+        <label class="check-row">
+          <span class="row-left">
+            <input type="checkbox" id="chkRivers" checked />
+            <span class="row-label">Вісі Дніпра та Псла (до 1960 р.)</span>
+          </span>
+        </label>
+        <label class="check-row">
+          <span class="row-left">
+            <input type="checkbox" id="chkVectorObjects" checked />
+            <span class="row-label">Точки, лінії та полігони епох</span>
+          </span>
+        </label>
+        <select id="epochFilterSelect" class="epoch-select" aria-label="Фільтр епохи">
+          <option value="ALL">Усі об’єкти до 1960 року</option>
+        </select>
+      </div>
+
+    </aside>
+
+    <div class="map-wrap">
+      <div id="map"></div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script src="https://unpkg.com/pmtiles@4.5.0/dist/pmtiles.js"></script>
+  <script>
+    // =========================================================================
+    // 1. КОНФІГУРАЦІЯ РАСТРОВИХ ШАРІВ (.pmtiles у папці tiles/)
+    // =========================================================================
+const SATELLITE_LAYERS = [
+      { id: "sat-1961", label: "1961.12.12", url: "./tiles/1961_12_12.pmtiles" },
+      { id: "sat-1972", label: "1972.07.15 (Дмитрівка)", url: "./tiles/1972_07_15.pmtiles" },
+      { id: "sat-1975", label: "1975.02.02 (Григоро-Бригадирівка)", url: "./tiles/1975_02_02.pmtiles" },
+      { id: "sat-1982", label: "1982.09.22", url: "./tiles/1982_09_22.pmtiles" },
+      { id: "sat-1983", label: "1983.09.20", url: "./tiles/1983_09_20.pmtiles" }
+    ];
+
+    const HISTORICAL_MAP_LAYERS = [
+      { id: "map-verst", label: "Верстові карти (1842–1910-ті)", url: "./tiles/verst_maps.pmtiles" },
+      { id: "map-rkka", label: "Карти РСЧА, 500-метровки (1929–1932)", url: "./tiles/rkka_500m.pmtiles" },
+      { id: "map-de-1941", label: "Німецькі військові карти (1941, 1943)", url: "./tiles/german_mil_1941_1943.pmtiles" },
+      { id: "map-us-1941", label: "Американська карта України (1941–1944)", url: "./tiles/usa_1941_1944.pmtiles" },
+      { id: "map-de-1943", label: "Карти німецькі (1943)", url: "./tiles/german_1943.pmtiles" },
+      { id: "map-genshtab", label: "Карта генштабу (1982, 1989, 1992)", url: "./tiles/genshtab_1982_1992.pmtiles" }
+    ];
+
+    const EPOCH_DEFS = [
+      { id: "stone-age", label: "~40–10 тис. р. до н.е. — Кам’яний вік" },
+      { id: "eneolithic", label: "IV–III тис. до н.е. — Енеоліт" },
+      { id: "bronze-age", label: "III–II тис. до н.е. — Бронзовий вік" },
+      { id: "scythian-era", label: "X–IV ст. до н.е. — Скіфська доба" },
+      { id: "sarmatians", label: "III ст. до н.е. – III ст. н.е. — Сармати" },
+      { id: "roman-period", label: "II–IV ст. н.е. — Римський час" },
+      { id: "migration-period", label: "IV–VIII ст. н.е. — Переселення народів" },
+      { id: "rus-steppe", label: "IX–XIII ст. — Русь і Степ" },
+      { id: "horde-wild-field", label: "XIII–XVI ст. — Орда і Дике Поле" },
+      { id: "early-cossacks", label: "XVI — поч. XVII ст. — Раннє козацтво" },
+      { id: "cossack-era", label: "II пол. XVII ст. — Козацька доба" },
+      { id: "khmelnytsky-ruina-1709", label: "1648–1710 — Хмельниччина і Руїна" },
+      { id: "end-of-hetmanate", label: "1710–1783 — Кінець Гетьманщини" },
+      { id: "imperial-era", label: "1783 — XIX ст. — Імперська доба" },
+      { id: "revolution-1917-1920", label: "1917–1920 — Революція" },
+      { id: "collectivization-holodomor", label: "1920–1930-ті — Колективізація й Голодомор" },
+      { id: "ww2-1939-1945", label: "1939–1945 — Друга світова війна" }
+    ];
+
+    const COMMUNITY_CENTER = [33.65, 49.01];
+    const COMMUNITY_ZOOM = 11;
+    const EMPTY_FC = { type: "FeatureCollection", features: [] };
+
+    const rawGeo = {
+      dnipro: EMPTY_FC,
+      psel: EMPTY_FC,
+      polygons: EMPTY_FC,
+      lines: EMPTY_FC,
+      points: EMPTY_FC
+    };
+
+    const allOverlayDefs = [...HISTORICAL_MAP_LAYERS, ...SATELLITE_LAYERS];
+    const activeRasterIds = new Set();
+    let currentOpacity = 1.0;
+
+    // Підключаємо протокол PMTiles
+    const protocol = new pmtiles.Protocol();
+    maplibregl.addProtocol("pmtiles", protocol.tile);
+
+    // Заповнюємо список епох
+    const epochFilterSelect = document.getElementById("epochFilterSelect");
+    EPOCH_DEFS.forEach((ep) => {
+      const opt = document.createElement("option");
+      opt.value = ep.id;
+      opt.textContent = ep.label;
+      epochFilterSelect.appendChild(opt);
+    });
+
+    // =========================================================================
+    // 2. ІНІЦІАЛІЗАЦІЯ КАРТИ З УСІМА БАЗОВИМИ ПІДКЛАДКАМИ В ОДНОМУ СТИЛІ
+    // =========================================================================
+    const map = new maplibregl.Map({
+      container: "map",
+      center: COMMUNITY_CENTER,
+      zoom: COMMUNITY_ZOOM,
+      style: {
+        version: 8,
+        sources: {
+          "carto-scheme": {
+            type: "raster",
+            tiles: [
+              "https://a.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png",
+              "https://b.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png",
+              "https://c.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png"
+            ],
+            tileSize: 256,
+            attribution: "© OpenStreetMap, © CARTO"
+          },
+          "esri-satellite": {
+            type: "raster",
+            tiles: [
+              "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+            ],
+            tileSize: 256,
+            attribution: "© Esri, Maxar"
+          },
+          "carto-labels": {
+            type: "raster",
+            tiles: [
+              "https://a.basemaps.cartocdn.com/light_only_labels/{z}/{x}/{y}.png",
+              "https://b.basemaps.cartocdn.com/light_only_labels/{z}/{x}/{y}.png"
+            ],
+            tileSize: 256
+          }
+        },
+        layers: [
+          {
+            id: "base-scheme",
+            type: "raster",
+            source: "carto-scheme",
+            layout: { visibility: "none" }
+          },
+          {
+            id: "base-satellite",
+            type: "raster",
+            source: "esri-satellite",
+            layout: { visibility: "visible" }
+          },
+          {
+            id: "base-labels",
+            type: "raster",
+            source: "carto-labels",
+            layout: { visibility: "visible" }
+          }
+        ]
+      }
+    });
+
+    map.addControl(new maplibregl.NavigationControl(), "top-right");
+    map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-right");
+
+    // =========================================================================
+    // 3. ДОПОМІЖНІ ФУНКЦІЇ ДЛЯ ПЕРЕВІРКИ ТА РЕНДЕРУ ШАРІВ
+    // =========================================================================
+    function escapeHTML(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function toAbsolutePMTilesUrl(relativePath) {
+      return "pmtiles://" + new URL(relativePath, window.location.href).href;
+    }
+
+    async function checkFileExists(url) {
+      try {
+        const res = await fetch(url, { method: "HEAD" });
+        return res.ok;
+      } catch {
+        return false;
+      }
+    }
+
+    function ensureOverlayLayer(def) {
+      const sourceId = `src-${def.id}`;
+      const layerId = `lyr-${def.id}`;
+      if (map.getLayer(layerId)) return;
+
+      if (!map.getSource(sourceId)) {
+        map.addSource(sourceId, {
+          type: "raster",
+          url: toAbsolutePMTilesUrl(def.url),
+          tileSize: 256
+        });
+      }
+
+      // Вставляємо растровий шар під підписи міст/сіл ("base-labels"), щоб назви лишалися читабельними
+      map.addLayer(
+        {
+          id: layerId,
+          type: "raster",
+          source: sourceId,
+          layout: { visibility: "visible" },
+          paint: { "raster-opacity": currentOpacity }
+        },
+        "base-labels"
+      );
+    }
+
+    function toggleOverlay(def, enabled) {
+      const layerId = `lyr-${def.id}`;
+      if (enabled) {
+        activeRasterIds.add(def.id);
+        ensureOverlayLayer(def);
+        map.setLayoutProperty(layerId, "visibility", "visible");
+        map.setPaintProperty(layerId, "raster-opacity", currentOpacity);
+      } else {
+        activeRasterIds.delete(def.id);
+        if (map.getLayer(layerId)) {
+          map.setLayoutProperty(layerId, "visibility", "none");
+        }
+      }
+    }
+
+    async function buildOverlaySection(containerId, list) {
+      const container = document.getElementById(containerId);
+      const checks = await Promise.all(list.map((item) => checkFileExists(item.url)));
+
+      list.forEach((item, idx) => {
+        const exists = checks[idx];
+        const row = document.createElement("label");
+        row.className = exists ? "check-row" : "check-row disabled";
+
+        row.innerHTML = `
+          <span class="row-left">
+            <input type="checkbox" ${exists ? "" : "disabled"} />
+            <span class="row-label">${escapeHTML(item.label)}</span>
+          </span>
+          <span class="status-tag ${exists ? "ready" : ""}">${exists ? "готово" : "очікується"}</span>
+        `;
+
+        const chk = row.querySelector("input");
+        if (exists) {
+          chk.addEventListener("change", () => {
+            toggleOverlay(item, chk.checked);
+          });
+        }
+
+        container.appendChild(row);
+      });
+    }
+
+    // =========================================================================
+    // 4. ВЕКТОРНІ ШАРИ З ХРОНІКИ (GeoJSON)
+    // =========================================================================
+    async function loadGeoJSON(path) {
+      try {
+        const res = await fetch(`${path}?t=${Date.now()}`);
+        if (!res.ok) return EMPTY_FC;
+        return await res.json();
+      } catch {
+        return EMPTY_FC;
+      }
+    }
+
+    function applyVectorFilter(epochId) {
+      if (!map.getSource("epoch-points")) return;
+      const filterFn = (f) => {
+        if (epochId === "ALL") return true;
+        const val = String(f?.properties?.epoch_id || "").toLowerCase();
+        return val.split(/[,;]/).map((s) => s.trim()).includes(epochId);
+      };
+
+      map.getSource("epoch-polygons").setData({
+        type: "FeatureCollection",
+        features: rawGeo.polygons.features.filter(filterFn)
+      });
+      map.getSource("epoch-lines").setData({
+        type: "FeatureCollection",
+        features: rawGeo.lines.features.filter(filterFn)
+      });
+      map.getSource("epoch-points").setData({
+        type: "FeatureCollection",
+        features: rawGeo.points.features.filter(filterFn)
+      });
+    }
+
+    function colorExpr(fallbackHex) {
+      return [
+        "case",
+        ["all", ["has", "color"], ["!=", ["get", "color"], ""]],
+        ["get", "color"],
+        fallbackHex
+      ];
+    }
+
+    map.on("load", async () => {
+      // Перевіряємо наявність .pmtiles у папці tiles/
+      buildOverlaySection("satelliteLayersList", SATELLITE_LAYERS);
+      buildOverlaySection("historicalMapsList", HISTORICAL_MAP_LAYERS);
+
+      // Додаємо векторні шари поверх усього
+      map.addSource("dnipro-axis", { type: "geojson", data: EMPTY_FC });
+      map.addSource("psel-axis", { type: "geojson", data: EMPTY_FC });
+      map.addSource("epoch-polygons", { type: "geojson", data: EMPTY_FC });
+      map.addSource("epoch-lines", { type: "geojson", data: EMPTY_FC });
+      map.addSource("epoch-points", { type: "geojson", data: EMPTY_FC });
+
+      map.addLayer({
+        id: "dnipro-axis-line",
+        type: "line",
+        source: "dnipro-axis",
+        paint: { "line-color": "#38bdf8", "line-width": 2.5, "line-opacity": 0.75 }
+      });
+
+      map.addLayer({
+        id: "psel-axis-line",
+        type: "line",
+        source: "psel-axis",
+        paint: { "line-color": "#38bdf8", "line-width": 2, "line-opacity": 0.8 }
+      });
+
+      map.addLayer({
+        id: "polygons-fill",
+        type: "fill",
+        source: "epoch-polygons",
+        paint: { "fill-color": colorExpr("#3e5ab6"), "fill-opacity": 0.22 }
+      });
+
+      map.addLayer({
+        id: "polygons-outline",
+        type: "line",
+        source: "epoch-polygons",
+        paint: { "line-color": colorExpr("#3e5ab6"), "line-width": 2 }
+      });
+
+      map.addLayer({
+        id: "lines-layer",
+        type: "line",
+        source: "epoch-lines",
+        paint: { "line-color": colorExpr("#f59e0b"), "line-width": 2.6 }
+      });
+
+      map.addLayer({
+        id: "points-layer",
+        type: "circle",
+        source: "epoch-points",
+        paint: {
+          "circle-radius": 6,
+          "circle-color": colorExpr("#ef4444"),
+          "circle-stroke-color": "#ffffff",
+          "circle-stroke-width": 2
+        }
+      });
+
+      const [dnipro, psel, polygons, lines, points] = await Promise.all([
+        loadGeoJSON("./dnipro_axis.geojson"),
+        loadGeoJSON("./psel_axis.geojson"),
+        loadGeoJSON("./polygons_to_1960.geojson"),
+        loadGeoJSON("./lines_to_1960.geojson"),
+        loadGeoJSON("./points_to_1960.geojson")
+      ]);
+
+      rawGeo.dnipro = dnipro;
+      rawGeo.psel = psel;
+      rawGeo.polygons = polygons;
+      rawGeo.lines = lines;
+      rawGeo.points = points;
+
+      map.getSource("dnipro-axis").setData(dnipro);
+      map.getSource("psel-axis").setData(psel);
+      applyVectorFilter("ALL");
+    });
+
+    // =========================================================================
+    // 5. ЕЛЕМЕНТИ КЕРУВАННЯ ІНТЕРФЕЙСОМ
+    // =========================================================================
+    document.querySelectorAll('input[name="basemap"]').forEach((radio) => {
+      radio.addEventListener("change", () => {
+        const val = radio.value;
+        map.setLayoutProperty("base-scheme", "visibility", val === "scheme" ? "visible" : "none");
+        map.setLayoutProperty("base-satellite", "visibility", val !== "scheme" ? "visible" : "none");
+        map.setLayoutProperty("base-labels", "visibility", val === "hybrid" ? "visible" : "none");
+      });
+    });
+
+    const opacitySlider = document.getElementById("opacitySlider");
+    const opacityValue = document.getElementById("opacityValue");
+    opacitySlider.addEventListener("input", () => {
+      currentOpacity = Number(opacitySlider.value) / 100;
+      opacityValue.textContent = `${opacitySlider.value}%`;
+      activeRasterIds.forEach((id) => {
+        const layerId = `lyr-${id}`;
+        if (map.getLayer(layerId)) {
+          map.setPaintProperty(layerId, "raster-opacity", currentOpacity);
+        }
+      });
+    });
+
+    document.getElementById("chkRivers").addEventListener("change", (e) => {
+      const vis = e.target.checked ? "visible" : "none";
+      map.setLayoutProperty("dnipro-axis-line", "visibility", vis);
+      map.setLayoutProperty("psel-axis-line", "visibility", vis);
+    });
+
+    document.getElementById("chkVectorObjects").addEventListener("change", (e) => {
+      const vis = e.target.checked ? "visible" : "none";
+      ["polygons-fill", "polygons-outline", "lines-layer", "points-layer"].forEach((id) => {
+        if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", vis);
+      });
+    });
+
+    epochFilterSelect.addEventListener("change", () => {
+      applyVectorFilter(epochFilterSelect.value);
+    });
+
+    document.getElementById("fitHomeBtn").addEventListener("click", () => {
+      map.flyTo({ center: COMMUNITY_CENTER, zoom: COMMUNITY_ZOOM, duration: 700 });
+    });
+
+    const sidebar = document.getElementById("sidebar");
+    document.getElementById("sidebarToggleBtn").addEventListener("click", () => {
+      sidebar.classList.toggle("collapsed");
+      setTimeout(() => map.resize(), 260);
+    });
+
+    // Спливне вікно для векторних об'єктів
+    const CLICK_LAYERS = ["points-layer", "lines-layer", "polygons-fill"];
+    map.on("mouseenter", "points-layer", () => { map.getCanvas().style.cursor = "pointer"; });
+    map.on("mouseleave", "points-layer", () => { map.getCanvas().style.cursor = ""; });
+
+    map.on("click", (e) => {
+      const features = map.queryRenderedFeatures(e.point, { layers: CLICK_LAYERS });
+      if (!features.length) return;
+      const props = features[0].properties || {};
+      const title = props.title || "Історичний об’єкт";
+      const desc = props.descriptio || props.description || "";
+
+      new maplibregl.Popup({ offset: 8 })
+        .setLngLat(e.lngLat)
+        .setHTML(`
+          <div class="popup-title">${escapeHTML(title)}</div>
+          ${desc ? `<div class="popup-desc">${escapeHTML(desc)}</div>` : ""}
+        `)
+        .addTo(map);
+    });
+  </script>
+</body>
+</html>
