@@ -651,6 +651,60 @@
       color: var(--accent-blue);
     }
 
+    .sticky-map-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    #expandMapBtn,
+    #closeMapBtn {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 0.85rem;
+      line-height: 1.3;
+      color: var(--text-main);
+    }
+
+    #expandMapBtn:hover,
+    #closeMapBtn:hover {
+      border-color: var(--accent-blue);
+      color: var(--accent-blue);
+    }
+
+    .reopen-map-btn {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 60;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      background-color: var(--accent-blue);
+      color: #ffffff;
+      border: 1px solid var(--accent-blue);
+      font-size: 0.84rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      transition: background-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .reopen-map-btn:hover {
+      background-color: #314896;
+      transform: translateY(-1px);
+    }
+
+    @media (max-width: 860px) {
+      .reopen-map-btn {
+        right: 12px;
+        bottom: 12px;
+      }
+    }
+
     #epochMapFrame {
       width: 100%;
       height: 250px;
@@ -868,14 +922,21 @@
     </div>
   </footer>
 
-  <!-- ПЛАВАЮЧА КАРТА ЕПОХИ -->
+<!-- ПЛАВАЮЧА КАРТА ЕПОХИ -->
   <div class="sticky-map-box" id="stickyMapBox">
     <div class="sticky-map-header">
       <span>Карта епохи</span>
-      <button type="button" id="expandMapBtn" title="На весь екран">⤢</button>
+      <div class="sticky-map-actions">
+        <button type="button" id="expandMapBtn" title="На весь екран">⤢</button>
+        <button type="button" id="closeMapBtn" title="Сховати карту">✕</button>
+      </div>
     </div>
     <iframe id="epochMapFrame" src="map-panel.html?v=3" loading="eager"></iframe>
   </div>
+
+  <button type="button" id="reopenMapBtn" class="reopen-map-btn hidden" title="Показати карту епохи">
+    🗺 Карта епохи
+  </button>
 
   <!-- ЛОГІКА ЗАВАНТАЖЕННЯ ТАБЛИЦІ ТА ІНТЕРАКТИВНОЇ ШКАЛИ -->
   <script>
@@ -1385,6 +1446,29 @@
         expandMapBtn.title = isExpanded ? "Згорнути" : "На весь екран";
       });
     }
+    const closeMapBtn = document.getElementById("closeMapBtn");
+    const reopenMapBtn = document.getElementById("reopenMapBtn");
+
+    if (closeMapBtn && reopenMapBtn && stickyMapBox) {
+      closeMapBtn.addEventListener("click", () => {
+        stickyMapBox.classList.remove("expanded");
+        if (expandMapBtn) {
+          expandMapBtn.textContent = "⤢";
+          expandMapBtn.title = "На весь екран";
+        }
+        stickyMapBox.classList.add("hidden");
+        reopenMapBtn.classList.remove("hidden");
+      });
+
+      reopenMapBtn.addEventListener("click", () => {
+        stickyMapBox.classList.remove("hidden");
+        reopenMapBtn.classList.add("hidden");
+        if (activeEpochs[currentEpochIndex]) {
+          syncMapWithEpoch(activeEpochs[currentEpochIndex]);
+        }
+      });
+    }
+    
 
     if (epochMapFrame) {
       epochMapFrame.addEventListener("load", () => {
