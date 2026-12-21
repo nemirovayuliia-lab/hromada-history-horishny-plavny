@@ -108,7 +108,8 @@
     }
 
     .layers-sidebar {
-      width: 320px;
+      flex: 0 0 340px;
+      width: 340px;
       height: 100%;
       background-color: var(--bg-card);
       border-right: 1px solid var(--border-color);
@@ -118,6 +119,7 @@
       flex-direction: column;
       gap: 16px;
       z-index: 20;
+      transform: translateX(0);
       transition: transform 0.25s ease;
     }
 
@@ -127,12 +129,17 @@
       top: 0;
       bottom: 0;
       transform: translateX(-100%);
+      box-shadow: none;
+    }
+
+    .sidebar-mobile-head {
+      display: none;
     }
 
     .panel-section {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
       padding-bottom: 14px;
       border-bottom: 1px solid var(--border-color);
     }
@@ -147,16 +154,25 @@
       text-transform: uppercase;
       letter-spacing: 0.07em;
       color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .layer-item-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
     }
 
     .radio-row, .check-row {
+      flex: 1;
+      min-width: 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
       padding: 6px 8px;
       border-radius: 8px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       cursor: pointer;
       transition: background-color 0.15s ease;
     }
@@ -185,7 +201,7 @@
     }
 
     .check-row.disabled {
-      opacity: 0.5;
+      opacity: 0.52;
       cursor: not-allowed;
     }
 
@@ -194,7 +210,7 @@
     }
 
     .status-tag {
-      font-size: 0.68rem;
+      font-size: 0.67rem;
       padding: 2px 6px;
       border-radius: 9999px;
       background-color: var(--bg-subtle);
@@ -206,6 +222,30 @@
       background-color: var(--accent-blue-soft);
       color: var(--accent-blue);
       font-weight: 600;
+    }
+
+    .info-icon-btn {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1px solid var(--border-color);
+      background: var(--bg-page);
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+
+    .info-icon-btn:hover,
+    .info-icon-btn.active {
+      border-color: var(--accent-blue);
+      background: var(--accent-blue-soft);
+      color: var(--accent-blue);
     }
 
     .opacity-box {
@@ -245,6 +285,7 @@
 
     .map-wrap {
       flex: 1;
+      min-width: 0;
       position: relative;
       height: 100%;
     }
@@ -252,6 +293,124 @@
     #map {
       width: 100%;
       height: 100%;
+    }
+
+    .layer-info-panel {
+      position: absolute;
+      left: 14px;
+      bottom: 14px;
+      z-index: 18;
+      width: min(410px, calc(100% - 28px));
+      max-height: 62%;
+      overflow-y: auto;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border-color);
+      border-left: 4px solid var(--accent-blue);
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: 0 10px 28px rgba(30, 36, 48, 0.16);
+      display: none;
+    }
+
+    .layer-info-panel.visible {
+      display: block;
+    }
+
+    .info-panel-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .info-panel-badge {
+      display: inline-block;
+      font-size: 0.69rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      background: var(--accent-blue-soft);
+      color: var(--accent-blue);
+      margin-bottom: 4px;
+    }
+
+    .info-panel-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.3;
+    }
+
+    .info-panel-close {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-page);
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+
+    .info-panel-close:hover {
+      border-color: var(--accent-blue);
+      color: var(--accent-blue);
+    }
+
+    .info-meta-grid {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 4px 10px;
+      font-size: 0.78rem;
+      margin-bottom: 9px;
+      padding: 8px 10px;
+      background: var(--bg-page);
+      border-radius: 8px;
+    }
+
+    .info-meta-key {
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .info-meta-val {
+      color: var(--text-main);
+    }
+
+    .info-panel-desc {
+      font-size: 0.81rem;
+      color: #2f3746;
+      line-height: 1.5;
+      margin-bottom: 8px;
+    }
+
+    .info-panel-note {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      line-height: 1.42;
+      padding-top: 7px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .info-panel-links {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+
+    .info-panel-links a {
+      color: var(--accent-blue);
+      text-decoration: underline;
     }
 
     .maplibregl-popup {
@@ -279,13 +438,46 @@
     }
 
     @media (max-width: 780px) {
+      .atlas-header {
+        padding: 0 10px;
+        gap: 8px;
+      }
+      .atlas-title {
+        font-size: 0.92rem;
+      }
+      .btn {
+        padding: 5px 10px;
+        font-size: 0.78rem;
+      }
       .layers-sidebar {
         position: absolute;
         left: 0;
         top: 0;
         bottom: 0;
-        width: 290px;
-        box-shadow: 4px 0 20px rgba(0, 0, 0, 0.15);
+        width: min(82vw, 300px);
+        flex: none;
+        box-shadow: 4px 0 20px rgba(0, 0, 0, 0.18);
+      }
+      .sidebar-mobile-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-bottom: 8px;
+        border-bottom: 1px solid var(--border-color);
+        font-size: 0.86rem;
+        font-weight: 700;
+      }
+      .layer-info-panel {
+        left: 10px;
+        bottom: 10px;
+        width: calc(100% - 20px);
+        max-height: 44%;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .atlas-title {
+        display: none;
       }
     }
   </style>
@@ -306,7 +498,11 @@
   <div class="atlas-workspace">
     <aside class="layers-sidebar" id="sidebar">
 
-      <!-- 1. БАЗОВА ПІДКЛАДКА (БЕЗ API-КЛЮЧІВ) -->
+      <div class="sidebar-mobile-head">
+        <span>Шари та карти</span>
+        <button type="button" class="info-panel-close" id="closeSidebarMobileBtn" title="Згорнути панель">✕</button>
+      </div>
+
       <div class="panel-section">
         <div class="section-title">Базова карта</div>
         <label class="radio-row">
@@ -329,7 +525,6 @@
         </label>
       </div>
 
-      <!-- 2. ПРОЗОРІСТЬ ІСТОРИЧНИХ ЗНІМКІВ І КАРТ -->
       <div class="panel-section">
         <div class="opacity-box">
           <div class="opacity-header">
@@ -340,17 +535,14 @@
         </div>
       </div>
 
-      <!-- 3. СУПУТНИКОВІ ЗНІМКИ -->
       <div class="panel-section" id="satelliteLayersList">
-        <div class="section-title">Супутникові знімки (межі громади)</div>
+        <div class="section-title">Супутникові знімки (натисніть ⓘ для довідки)</div>
       </div>
 
-      <!-- 4. ІСТОРИЧНІ КАРТИ -->
       <div class="panel-section" id="historicalMapsList">
-        <div class="section-title">Історичні карти (листи)</div>
+        <div class="section-title">Історичні карти (натисніть ⓘ для довідки)</div>
       </div>
 
-      <!-- 5. ВЕКТОРНІ ШАРИ ІСТОРІЇ (ВИМКНЕНІ ЗА ЗАМОВЧУВАННЯМ) -->
       <div class="panel-section">
         <div class="section-title">Об’єкти з хроніки (додатково)</div>
         <label class="check-row">
@@ -374,30 +566,212 @@
 
     <div class="map-wrap">
       <div id="map"></div>
+      <div class="layer-info-panel" id="layerInfoPanel" role="region" aria-label="Довідка про шар"></div>
     </div>
   </div>
 
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
   <script src="https://unpkg.com/pmtiles@4.5.0/dist/pmtiles.js"></script>
   <script>
-    // =========================================================================
-    // 1. КОНФІГУРАЦІЯ РАСТРОВИХ ШАРІВ (.pmtiles у папці tiles/)
-    // =========================================================================
+    const KH9_COMMON_DESC =
+      "Розсекречена космічна фотозйомка програми Keyhole KH-9 (Hexagon, 1971–1984), передана до Центру EROS Геологічної служби США (USGS) та розсекречена у 2012 р. за Указом № 12951. Телескопічні камери знімали на фотоплівку (роздільність ~0,6–1,2 м для панорамної камери на плівці 6,5″ та ~6–9 м для топографічної на плівці 9″), а відзняті капсули спускалися на парашутах і перехоплювалися літаками. Оригінали плівок зберігаються в Національному архіві США (NARA).";
+
+    const USGS_DISCLAIMER =
+      "Застереження USGS: початкові координати знімків розраховувалися математично за орбітою супутника та згодом були геоприв’язані. З огляду на історичні зміни місцевості та похибки прив’язки дані не призначені для критичних інженерних чи навігаційних розрахунків. Джерело: U.S. Geological Survey (USGS) EROS Center.";
+
     const SATELLITE_LAYERS = [
-      { id: "sat-1961", label: "1961.12.12", url: "./tiles/1961-12-12.pmtiles" },
-      { id: "sat-1972", label: "1972.07.15 (Дмитрівка)", url: "./tiles/1972-07-15.pmtiles" },
-      { id: "sat-1975", label: "1975.02.12 (Григоро-Бригадирівка)", url: "./tiles/1975-02-12.pmtiles" },
-      { id: "sat-1982", label: "1982.09.22", url: "./tiles/1982-09-22.pmtiles" },
-      { id: "sat-1983", label: "1983.09.20", url: "./tiles/1983-09-20.pmtiles" }
+      {
+        id: "sat-1961",
+        label: "1961.12.12",
+        url: "./tiles/1961-12-12.pmtiles",
+        info: {
+          badge: "Космічне фото • CORONA (Declass-1)",
+          title: "Супутниковий знімок від 12 грудня 1961 р.",
+          meta: [
+            ["Програма:", "CORONA (місія 9029, стерео-оптична зйомка)"],
+            ["Колекція:", "USGS Declassified Satellite Imagery 1 (Declass-1)"],
+            ["Код кадру:", "DS009029040DV107"],
+            ["Дата зйомки:", "12.12.1961 (береги до заповнення водосховища)"],
+            ["Джерело:", "U.S. Geological Survey (USGS) EROS Center, NARA"]
+          ],
+          desc: "Розсекречений супутниковий знімок першого покоління космічної фоторозвідки США (програма CORONA), відкритий для публічного доступу 24 лютого 1995 р. (серед понад 860 тис. знімків 1960–1972 рр.). Зйомка велася на фотоплівку; оригінали зберігаються в Національному архіві США (NARA), а цифрові копії надані Центром USGS EROS (м. Сіу-Фоллс, США). Надзвичайно цінне джерело для вивчення природного русла Дніпра, Псла та придніпровських плавнів на початку 1960-х років.",
+          note: "Застереження USGS: початкові індексні координати кутів кадрів CORONA мали похибку до 10 миль (ширина смуги зйомки ~10 миль) і згодом були геоприв’язані; дані мають історико-дослідницьке призначення.",
+          links: [
+            { label: "DOI / Набір даних USGS ↗", url: "https://doi.org/10.5066/F78P5XZM" },
+            { label: "Оригінальне прев’ю кадру (USGS) ↗", url: "https://ims.cr.usgs.gov/browse/DIT/9029/040D/V/DS009029040DV107.jpg" },
+            { label: "Правила цитування USGS EROS ↗", url: "https://www.usgs.gov/centers/eros/science/usgs-eros-archive-data-use-and-citation" }
+          ]
+        }
+      },
+      {
+        id: "sat-1972",
+        label: "1972.07.15 (Дмитрівка)",
+        url: "./tiles/1972-07-15.pmtiles",
+        info: {
+          badge: "Космічне фото • KH-9 Hexagon",
+          title: "Супутниковий знімок від 15 липня 1972 р.",
+          meta: [
+            ["Система:", "Keyhole KH-9 (Hexagon)"],
+            ["Колекція:", "USGS Declassified Satellite Imagery 3 (публікація 2015 р.)"],
+            ["Код кадру:", "D3C1203-100125A050"],
+            ["Дата зйомки:", "15.07.1972"],
+            ["Джерело:", "USGS EROS Center (Sioux Falls, South Dakota, USA)"]
+          ],
+          desc: KH9_COMMON_DESC,
+          note: USGS_DISCLAIMER,
+          links: [
+            { label: "USGS EarthExplorer ↗", url: "https://earthexplorer.usgs.gov" },
+            { label: "Оригінальне прев’ю кадру (USGS) ↗", url: "https://ims.cr.usgs.gov/browse/declass3/1203-1/00125/A/D3C1203-100125A050.jpg" }
+          ]
+        }
+      },
+      {
+        id: "sat-1975",
+        label: "1975.02.12 (Григоро-Бригадирівка)",
+        url: "./tiles/1975-02-12.pmtiles",
+        info: {
+          badge: "Космічне фото • KH-9 Hexagon",
+          title: "Супутниковий знімок від 12 лютого 1975 р.",
+          meta: [
+            ["Система:", "Keyhole KH-9 (Hexagon)"],
+            ["Колекція:", "USGS Declassified Satellite Imagery 3"],
+            ["Дата зйомки:", "12.02.1975"],
+            ["Джерело:", "U.S. Geological Survey (USGS) EROS Center"]
+          ],
+          desc: KH9_COMMON_DESC,
+          note: USGS_DISCLAIMER,
+          links: [{ label: "USGS EarthExplorer ↗", url: "https://earthexplorer.usgs.gov" }]
+        }
+      },
+      {
+        id: "sat-1982",
+        label: "1982.09.22",
+        url: "./tiles/1982-09-22.pmtiles",
+        info: {
+          badge: "Космічне фото • KH-9 Hexagon",
+          title: "Супутниковий знімок від 22 вересня 1982 р.",
+          meta: [
+            ["Система:", "Keyhole KH-9 (Hexagon)"],
+            ["Колекція:", "USGS Declassified Satellite Imagery 3"],
+            ["Дата зйомки:", "22.09.1982 (зведена мозаїка захід + схід)"],
+            ["Джерело:", "U.S. Geological Survey (USGS) EROS Center"]
+          ],
+          desc: KH9_COMMON_DESC,
+          note: USGS_DISCLAIMER,
+          links: [{ label: "USGS EarthExplorer ↗", url: "https://earthexplorer.usgs.gov" }]
+        }
+      },
+      {
+        id: "sat-1983",
+        label: "1983.09.20",
+        url: "./tiles/1983-09-20.pmtiles",
+        info: {
+          badge: "Космічне фото • KH-9 Hexagon",
+          title: "Супутниковий знімок від 20 вересня 1983 р.",
+          meta: [
+            ["Система:", "Keyhole KH-9 (Hexagon)"],
+            ["Колекція:", "USGS Declassified Satellite Imagery 3"],
+            ["Дата зйомки:", "20.09.1983 (зведена мозаїка захід + схід)"],
+            ["Джерело:", "U.S. Geological Survey (USGS) EROS Center"]
+          ],
+          desc: KH9_COMMON_DESC,
+          note: USGS_DISCLAIMER,
+          links: [{ label: "USGS EarthExplorer ↗", url: "https://earthexplorer.usgs.gov" }]
+        }
+      }
     ];
 
     const HISTORICAL_MAP_LAYERS = [
-      { id: "map-verst", label: "Верстові карти (1842–1910-ті)", url: "./tiles/verst_maps.pmtiles" },
-      { id: "map-rkka", label: "Карти РСЧА, 500-метровки (1929–1932)", url: "./tiles/rkka_500m.pmtiles" },
-      { id: "map-de-1941", label: "Німецькі військові карти (1941, 1943)", url: "./tiles/german_mil_1941_1943.pmtiles" },
-      { id: "map-us-1941", label: "Американська карта України (1941–1944)", url: "./tiles/usa_1941_1944.pmtiles" },
-      { id: "map-de-1943", label: "Карти німецькі (1943)", url: "./tiles/german_1943.pmtiles" },
-      { id: "map-genshtab", label: "Карта генштабу (1982, 1989, 1992)", url: "./tiles/genshtab_1982_1992.pmtiles" }
+      {
+        id: "map-verst",
+        label: "Верстові карти / Триверстовка (1842–1910-ті)",
+        url: "./tiles/verst_maps.pmtiles",
+        info: {
+          badge: "Топографічна карта • XIX — поч. XX ст.",
+          title: "Військово-топографічні карти («Триверстовки»)",
+          meta: [
+            ["Масштаб:", "1 : 126 000 (3 версти в 1 дюймі, тобто 1260 м у 1 см)"],
+            ["Автор задуму:", "військовий топограф і геодезист Федір Шуберт"],
+            ["Перші аркуші:", "1846 р. (зйомки тривали з першої половини XIX ст.)"],
+            ["Редакції:", "1842, 1865, 1869, 1887 та пізніші перевидання"]
+          ],
+          desc: "Чорно-біла військово-топографічна карта, створена під керівництвом Ф. Ф. Шуберта на заміну менш детальним дорожній (40-верстовій) та 10-верстовій картам. Перші аркуші триверстовки вийшли у 1846 році. Карта має високу для свого часу деталізацію: на ній позначені хутори, помістя, окремі садиби, церкви, постоялі двори, млини, шляхи та гідрографія. За час існування карта пережила кілька редакцій і перевидань (аж до перших пореволюційних років) — у новіших версіях додавалися залізничні колії зі станціями, оновлювався рельєф і кількість дворів.",
+          note: "Одне з найпопулярніших джерел для краєзнавчих досліджень. При накладанні на сучасний супутник можливі локальні зсуви контурів через відмінності геодезичної основи XIX ст. від сучасної WGS 84."
+        }
+      },
+      {
+        id: "map-rkka",
+        label: "Карти РСЧА, 500-метровки (1929–1932)",
+        url: "./tiles/rkka_500m.pmtiles",
+        info: {
+          badge: "Топографічна карта • 1920–1941 рр.",
+          title: "Топографічні карти РСЧА (500-метровки)",
+          meta: [
+            ["Масштаб:", "1 : 50 000 (500 м у 1 см)"],
+            ["Роки випуску:", "з початку 1920-х років по 1941 р. (зокрема 1929–1932 рр.)"],
+            ["Призначення:", "оперативно-тактичне управління та стратегічна розвідка"]
+          ],
+          desc: "Топографічні карти Робітничо-селянської Червоної армії (РСЧА), що випускалися з початку 1920-х років по 1941 рік і використовувалися радянським військовим командуванням у період Другої світової війни для відстеження переміщення військ та ведення стратегічної розвідки. Паралельно аналогічні карти в межах підготовки до війни випускалися в Німеччині, тому серед збережених примірників зустрічаються аркуші, де назви населених пунктів наведені водночас російською та німецькою мовами.",
+          note: "Цінне джерело для вивчення Нижнього Припсілля: фіксує поселення, хутори, дороги, балки та плавні до масштабних змін середини XX століття."
+        }
+      },
+      {
+        id: "map-de-1941",
+        label: "Німецькі військові карти (1941, 1943)",
+        url: "./tiles/german_mil_1941_1943.pmtiles",
+        info: {
+          badge: "Військова карта • 1941–1943 рр.",
+          title: "Німецькі військові топографічні карти (1941, 1943)",
+          meta: [
+            ["Період:", "1941, 1943 рр."],
+            ["Тип:", "Оперативно-тактичні та топографічні аркуші"]
+          ],
+          desc: "Німецькі війкові карти періоду Другої світової війни, укладені на основі довоєнних радянських топографічних матеріалів та власної аеророзвідки.",
+          note: "Дані буде доповнено точними номенклатурами аркушів після публікації тайлів."
+        }
+      },
+      {
+        id: "map-us-1941",
+        label: "Американська карта України (1941–1944)",
+        url: "./tiles/usa_1941_1944.pmtiles",
+        info: {
+          badge: "Карта • 1941–1944 рр.",
+          title: "Американська карта України (Army Map Service, 1941–1944)",
+          meta: [
+            ["Період:", "1941–1944 рр."],
+            ["Джерело:", "Army Map Service (США)"]
+          ],
+          desc: "Картографічні матеріали Армійської картографічної служби США (AMS) періоду Другої світової війни з англомовною транслітерацією населених пунктів і гідрографії.",
+          note: "Дані буде доповнено після публікації тайлів."
+        }
+      },
+      {
+        id: "map-de-1943",
+        label: "Карти німецькі (1943)",
+        url: "./tiles/german_1943.pmtiles",
+        info: {
+          badge: "Карта • 1943 р.",
+          title: "Німецькі карти (1943 р.)",
+          meta: [["Період:", "1943 р."]],
+          desc: "Картографічні аркуші 1943 року періоду бойових дій на Дніпрі та визволення Полтавщини.",
+          note: "Дані буде доповнено після публікації тайлів."
+        }
+      },
+      {
+        id: "map-genshtab",
+        label: "Карта генштабу (1982, 1989, 1992)",
+        url: "./tiles/genshtab_1982_1992.pmtiles",
+        info: {
+          badge: "Топографічна карта • 1982–1992 рр.",
+          title: "Топографічні карти Генерального штабу (1982, 1989, 1992)",
+          meta: [
+            ["Період:", "1982, 1989, 1992 рр."],
+            ["Система:", "СК-42 (Пулково-1942)"]
+          ],
+          desc: "Радянські та ранні пострадянські топографічні карти, що фіксують розбудову міста, гірничо-збагачувального комбінату, гідротехнічних споруд та прилеглих сіл наприкінці XX ст.",
+          note: "Дані буде доповнено після публікації тайлів."
+        }
+      }
     ];
 
     const EPOCH_DEFS = [
@@ -446,9 +820,6 @@
       epochFilterSelect.appendChild(opt);
     });
 
-    // =========================================================================
-    // 2. ПІДОСНОВА ТА УКРАЇНСЬКІ НАДПИСИ БЕЗ API-КЛЮЧІВ (OSM + Esri + OpenFreeMap)
-    // =========================================================================
     const LABEL_LAYER_IDS = ["labels-roads", "labels-water", "labels-road-names", "labels-places"];
     const VECTOR_LAYER_IDS = ["polygons-fill", "polygons-outline", "lines-layer", "points-layer"];
 
@@ -491,7 +862,6 @@
             source: "esri-satellite",
             layout: { visibility: "visible" }
           },
-          // Шар напівпрозорих доріг і українських підписів (для режиму "Супутник + назви")
           {
             id: "labels-roads",
             type: "line",
@@ -575,15 +945,53 @@
     map.addControl(new maplibregl.NavigationControl(), "top-right");
     map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-right");
 
-    // =========================================================================
-    // 3. ДОПОМІЖНІ ФУНКЦІЇ ДЛЯ РАСТРІВ .pmtiles
-    // =========================================================================
     function escapeHTML(str) {
       return String(str || "")
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
+    }
+
+    const layerInfoPanel = document.getElementById("layerInfoPanel");
+
+    function showLayerInfo(item, infoBtn) {
+      if (!item || !item.info) return;
+      const info = item.info;
+
+      document.querySelectorAll(".info-icon-btn").forEach((b) => b.classList.remove("active"));
+      if (infoBtn) infoBtn.classList.add("active");
+
+      const metaRows = (info.meta || [])
+        .map(([k, v]) => `<div class="info-meta-key">${escapeHTML(k)}</div><div class="info-meta-val">${escapeHTML(v)}</div>`)
+        .join("");
+
+      const linksHTML = (info.links || []).length
+        ? `<div class="info-panel-links">${info.links
+            .map((lnk) => `<a href="${escapeHTML(lnk.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(lnk.label)}</a>`)
+            .join("")}</div>`
+        : "";
+
+      layerInfoPanel.innerHTML = `
+        <div class="info-panel-head">
+          <div>
+            <span class="info-panel-badge">${escapeHTML(info.badge || "Довідка")}</span>
+            <h2 class="info-panel-title">${escapeHTML(info.title)}</h2>
+          </div>
+          <button type="button" class="info-panel-close" id="closeInfoPanelBtn" title="Закрити довідку">✕</button>
+        </div>
+        ${metaRows ? `<div class="info-meta-grid">${metaRows}</div>` : ""}
+        ${info.desc ? `<p class="info-panel-desc">${escapeHTML(info.desc)}</p>` : ""}
+        ${info.note ? `<p class="info-panel-note">${escapeHTML(info.note)}</p>` : ""}
+        ${linksHTML}
+      `;
+
+      layerInfoPanel.classList.add("visible");
+
+      document.getElementById("closeInfoPanelBtn").addEventListener("click", () => {
+        layerInfoPanel.classList.remove("visible");
+        document.querySelectorAll(".info-icon-btn").forEach((b) => b.classList.remove("active"));
+      });
     }
 
     function toAbsolutePMTilesUrl(relativePath) {
@@ -612,7 +1020,6 @@
         });
       }
 
-      // Розміщуємо знімки/карти ПІД шаром підписів, щоб назви міст і сіл залишалися зверху
       const beforeId = map.getLayer("labels-roads") ? "labels-roads" : undefined;
       map.addLayer(
         {
@@ -626,13 +1033,14 @@
       );
     }
 
-    function toggleOverlay(def, enabled) {
+    function toggleOverlay(def, enabled, infoBtn) {
       const layerId = `lyr-${def.id}`;
       if (enabled) {
         activeRasterIds.add(def.id);
         ensureOverlayLayer(def);
         map.setLayoutProperty(layerId, "visibility", "visible");
         map.setPaintProperty(layerId, "raster-opacity", currentOpacity);
+        showLayerInfo(def, infoBtn);
       } else {
         activeRasterIds.delete(def.id);
         if (map.getLayer(layerId)) {
@@ -647,10 +1055,12 @@
 
       list.forEach((item, idx) => {
         const exists = checks[idx];
-        const row = document.createElement("label");
-        row.className = exists ? "check-row" : "check-row disabled";
+        const wrapper = document.createElement("div");
+        wrapper.className = "layer-item-row";
 
-        row.innerHTML = `
+        const labelEl = document.createElement("label");
+        labelEl.className = exists ? "check-row" : "check-row disabled";
+        labelEl.innerHTML = `
           <span class="row-left">
             <input type="checkbox" ${exists ? "" : "disabled"} />
             <span class="row-label">${escapeHTML(item.label)}</span>
@@ -658,20 +1068,28 @@
           <span class="status-tag ${exists ? "ready" : ""}">${exists ? "готово" : "очікується"}</span>
         `;
 
-        const chk = row.querySelector("input");
+        const infoBtn = document.createElement("button");
+        infoBtn.type = "button";
+        infoBtn.className = "info-icon-btn";
+        infoBtn.title = "Інформація та джерело шару";
+        infoBtn.textContent = "ⓘ";
+        infoBtn.addEventListener("click", () => {
+          showLayerInfo(item, infoBtn);
+        });
+
+        const chk = labelEl.querySelector("input");
         if (exists) {
           chk.addEventListener("change", () => {
-            toggleOverlay(item, chk.checked);
+            toggleOverlay(item, chk.checked, infoBtn);
           });
         }
 
-        container.appendChild(row);
+        wrapper.appendChild(labelEl);
+        wrapper.appendChild(infoBtn);
+        container.appendChild(wrapper);
       });
     }
 
-    // =========================================================================
-    // 4. ВЕКТОРНІ ШАРИ З ХРОНІКИ (ВИМКНЕНІ НА СТАРТІ)
-    // =========================================================================
     async function loadGeoJSON(path) {
       try {
         const res = await fetch(`${path}?t=${Date.now()}`);
@@ -723,7 +1141,6 @@
       map.addSource("epoch-lines", { type: "geojson", data: EMPTY_FC });
       map.addSource("epoch-points", { type: "geojson", data: EMPTY_FC });
 
-      // Усі векторні шари за замовчуванням сховані (visibility: "none")
       map.addLayer({
         id: "dnipro-axis-line",
         type: "line",
@@ -796,9 +1213,6 @@
       applyVectorFilter("ALL");
     });
 
-    // =========================================================================
-    // 5. ЕЛЕМЕНТИ КЕРУВАННЯ ІНТЕРФЕЙСОМ
-    // =========================================================================
     document.querySelectorAll('input[name="basemap"]').forEach((radio) => {
       radio.addEventListener("change", () => {
         const val = radio.value;
@@ -847,7 +1261,6 @@
 
     epochFilterSelect.addEventListener("change", () => {
       applyVectorFilter(epochFilterSelect.value);
-      // Якщо читач сам вибрав епоху зі списку — автоматично показуємо об'єкти
       if (!chkVectorObjects.checked) {
         chkVectorObjects.checked = true;
         setVectorObjectsVisible(true);
@@ -859,15 +1272,31 @@
     });
 
     const sidebar = document.getElementById("sidebar");
+    const closeSidebarMobileBtn = document.getElementById("closeSidebarMobileBtn");
+
+    if (window.innerWidth <= 780) {
+      sidebar.classList.add("collapsed");
+    }
+
     document.getElementById("sidebarToggleBtn").addEventListener("click", () => {
       sidebar.classList.toggle("collapsed");
       setTimeout(() => map.resize(), 260);
     });
 
+    if (closeSidebarMobileBtn) {
+      closeSidebarMobileBtn.addEventListener("click", () => {
+        sidebar.classList.add("collapsed");
+      });
+    }
+
     map.on("mouseenter", "points-layer", () => { map.getCanvas().style.cursor = "pointer"; });
     map.on("mouseleave", "points-layer", () => { map.getCanvas().style.cursor = ""; });
 
     map.on("click", (e) => {
+      if (window.innerWidth <= 780 && !sidebar.classList.contains("collapsed")) {
+        sidebar.classList.add("collapsed");
+      }
+
       if (!chkVectorObjects.checked) return;
       const features = map.queryRenderedFeatures(e.point, { layers: ["points-layer", "lines-layer", "polygons-fill"] });
       if (!features.length) return;
