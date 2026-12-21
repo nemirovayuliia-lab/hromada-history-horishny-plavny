@@ -108,6 +108,7 @@
     }
 
     .layers-sidebar {
+      flex: 0 0 340px;
       width: 340px;
       height: 100%;
       background-color: var(--bg-card);
@@ -118,6 +119,7 @@
       flex-direction: column;
       gap: 16px;
       z-index: 20;
+      transform: translateX(0);
       transition: transform 0.25s ease;
     }
 
@@ -127,6 +129,11 @@
       top: 0;
       bottom: 0;
       transform: translateX(-100%);
+      box-shadow: none;
+    }
+
+    .sidebar-mobile-head {
+      display: none;
     }
 
     .panel-section {
@@ -278,6 +285,7 @@
 
     .map-wrap {
       flex: 1;
+      min-width: 0;
       position: relative;
       height: 100%;
     }
@@ -287,7 +295,6 @@
       height: 100%;
     }
 
-    /* КАРТКА ПАСПОРТУ ШАРУ (ЗНИЗУ ЗЛІВА НА КАРТІ) */
     .layer-info-panel {
       position: absolute;
       left: 14px;
@@ -430,10 +437,6 @@
       line-height: 1.45;
     }
 
-.sidebar-mobile-head {
-      display: none;
-    }
-
     @media (max-width: 780px) {
       .atlas-header {
         padding: 0 10px;
@@ -452,12 +455,8 @@
         top: 0;
         bottom: 0;
         width: min(82vw, 300px);
-        transform: translateX(0);
+        flex: none;
         box-shadow: 4px 0 20px rgba(0, 0, 0, 0.18);
-      }
-      .layers-sidebar.collapsed {
-        transform: translateX(-100%);
-        box-shadow: none;
       }
       .sidebar-mobile-head {
         display: flex;
@@ -477,7 +476,6 @@
     }
 
     @media (max-width: 520px) {
-      /* На вузьких екранах ховаємо довгий заголовок, щоб усі кнопки шапки влазили в один рядок */
       .atlas-title {
         display: none;
       }
@@ -498,7 +496,9 @@
   </header>
 
   <div class="atlas-workspace">
-    <div class="sidebar-mobile-head">
+    <aside class="layers-sidebar" id="sidebar">
+
+      <div class="sidebar-mobile-head">
         <span>Шари та карти</span>
         <button type="button" class="info-panel-close" id="closeSidebarMobileBtn" title="Згорнути панель">✕</button>
       </div>
@@ -566,8 +566,6 @@
 
     <div class="map-wrap">
       <div id="map"></div>
-
-      <!-- ПЛАВАЮЧА КАРТКА ПАСПОРТУ ШАРУ -->
       <div class="layer-info-panel" id="layerInfoPanel" role="region" aria-label="Довідка про шар"></div>
     </div>
   </div>
@@ -575,9 +573,6 @@
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
   <script src="https://unpkg.com/pmtiles@4.5.0/dist/pmtiles.js"></script>
   <script>
-    // =========================================================================
-    // 1. МЕТАДАНІ ТА ОПИСИ ДЛЯ ЗНІМКІВ І КАРТ
-    // =========================================================================
     const KH9_COMMON_DESC =
       "Розсекречена космічна фотозйомка програми Keyhole KH-9 (Hexagon, 1971–1984), передана до Центру EROS Геологічної служби США (USGS) та розсекречена у 2012 р. за Указом № 12951. Телескопічні камери знімали на фотоплівку (роздільність ~0,6–1,2 м для панорамної камери на плівці 6,5″ та ~6–9 м для топографічної на плівці 9″), а відзняті капсули спускалися на парашутах і перехоплювалися літаками. Оригінали плівок зберігаються в Національному архіві США (NARA).";
 
@@ -731,7 +726,7 @@
             ["Період:", "1941, 1943 рр."],
             ["Тип:", "Оперативно-тактичні та топографічні аркуші"]
           ],
-          desc: "Німецькі військові карти періоду Другої світової війни, укладені на основі довоєнних радянських топографічних матеріалів та власної аеророзвідки.",
+          desc: "Німецькі війкові карти періоду Другої світової війни, укладені на основі довоєнних радянських топографічних матеріалів та власної аеророзвідки.",
           note: "Дані буде доповнено точними номенклатурами аркушів після публікації тайлів."
         }
       },
@@ -825,9 +820,6 @@
       epochFilterSelect.appendChild(opt);
     });
 
-    // =========================================================================
-    // 2. ПІДОСНОВА ТА УКРАЇНСЬКІ НАДПИСИ БЕЗ API-КЛЮЧІВ
-    // =========================================================================
     const LABEL_LAYER_IDS = ["labels-roads", "labels-water", "labels-road-names", "labels-places"];
     const VECTOR_LAYER_IDS = ["polygons-fill", "polygons-outline", "lines-layer", "points-layer"];
 
@@ -953,9 +945,6 @@
     map.addControl(new maplibregl.NavigationControl(), "top-right");
     map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-right");
 
-    // =========================================================================
-    // 3. ДОПОМІЖНІ ФУНКЦІЇ ТА КАРТКА ПАСПОРТУ ШАРУ
-    // =========================================================================
     function escapeHTML(str) {
       return String(str || "")
         .replace(/&/g, "&amp;")
@@ -1101,9 +1090,6 @@
       });
     }
 
-    // =========================================================================
-    // 4. ВЕКТОРНІ ШАРИ З ХРОНІКИ (ВИМКНЕНІ НА СТАРТІ)
-    // =========================================================================
     async function loadGeoJSON(path) {
       try {
         const res = await fetch(`${path}?t=${Date.now()}`);
@@ -1227,9 +1213,6 @@
       applyVectorFilter("ALL");
     });
 
-    // =========================================================================
-    // 5. ЕЛЕМЕНТИ КЕРУВАННЯ ІНТЕРФЕЙСОМ
-    // =========================================================================
     document.querySelectorAll('input[name="basemap"]').forEach((radio) => {
       radio.addEventListener("change", () => {
         const val = radio.value;
@@ -1291,7 +1274,6 @@
     const sidebar = document.getElementById("sidebar");
     const closeSidebarMobileBtn = document.getElementById("closeSidebarMobileBtn");
 
-    // На телефонах одразу ховаємо панель, щоб карта відкривалася на весь екран
     if (window.innerWidth <= 780) {
       sidebar.classList.add("collapsed");
     }
@@ -1307,17 +1289,14 @@
       });
     }
 
-    // При натисканні на саму карту на телефоні панель теж зручно згортається
-    map.on("click", () => {
-      if (window.innerWidth <= 780 && !sidebar.classList.contains("collapsed")) {
-        sidebar.classList.add("collapsed");
-      }
-    });
-
     map.on("mouseenter", "points-layer", () => { map.getCanvas().style.cursor = "pointer"; });
     map.on("mouseleave", "points-layer", () => { map.getCanvas().style.cursor = ""; });
 
     map.on("click", (e) => {
+      if (window.innerWidth <= 780 && !sidebar.classList.contains("collapsed")) {
+        sidebar.classList.add("collapsed");
+      }
+
       if (!chkVectorObjects.checked) return;
       const features = map.queryRenderedFeatures(e.point, { layers: ["points-layer", "lines-layer", "polygons-fill"] });
       if (!features.length) return;
